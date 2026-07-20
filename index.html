@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarwar Schedule Studio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --navy: #0b1530;
+      --navy-2: #162445;
+      --navy-3: #24355d;
+      --green: #16a34a;
+      --green-2: #22c55e;
+      --yellow: #facc15;
+      --blue: #2563eb;
+      --cyan: #0ea5e9;
+      --line: #d9e3f0;
+      --muted: #64748b;
+      --bg: #eef3f9;
+      --panel: rgba(255, 255, 255, 0.94);
+      --shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.10), transparent 28%),
+        radial-gradient(circle at 100% 0%, rgba(22, 163, 74, 0.08), transparent 25%),
+        linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+      color: #172033;
+      min-height: 100vh;
+    }
+
+    .page-shell {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(11, 21, 48, 0.98), rgba(22, 36, 69, 0.96)),
+        linear-gradient(90deg, var(--navy), var(--navy-2));
+      color: white;
+      border-radius: 24px;
+      padding: 28px 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 24px 60px rgba(11, 21, 48, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      right: -90px;
+      top: -120px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.26), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--green-2), var(--yellow), var(--cyan));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      border: 1px solid rgba(250, 204, 21, 0.75);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--yellow);
+      font-size: 23px;
+      flex: none;
+      background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04), 0 12px 24px rgba(0,0,0,0.18);
+    }
+
+    .company-logo-box {
+      width: 190px;
+      min-height: 92px;
+      border: 2px dashed rgba(255, 255, 255, 0.62);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .company-logo-box img {
+      display: none;
+      width: 100%;
+      height: 72px;
+      object-fit: contain;
+      background: white;
+      border-radius: 10px;
+      padding: 5px;
+    }
+
+    .company-logo-box:hover {
+      border-color: var(--yellow);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .company-logo-placeholder {
+      text-align: center;
+      font-size: 13px;
+      color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .logo-control {
+      border: 2px solid #facc15;
+      background: #fffdf0;
+    }
+
+    .logo-preview-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 145px;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      background: #f8fafc;
+      padding: 14px;
+    }
+
+    .logo-preview-panel img {
+      display: none;
+      max-width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+    }
+
+    .logo-preview-placeholder {
+      color: #64748b;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .card, .metric {
+      background: var(--panel);
+      border: 1px solid rgba(203, 213, 225, 0.72);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .card { padding: 22px; }
+
+    .metric {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      min-height: 108px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .metric:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 42px rgba(15, 23, 42, 0.11);
+    }
+
+    .metric::after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      bottom: -34px;
+      width: 95px;
+      height: 95px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.10), rgba(22, 163, 74, 0.06));
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .metric-value {
+      position: relative;
+      z-index: 1;
+      margin-top: 9px;
+      font-size: 28px;
+      line-height: 1.05;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+    }
+
+    .chart-card {
+      background: var(--panel);
+      border: 1px solid rgba(203, 213, 225, 0.72);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 170px;
+    }
+
+    .donut-chart {
+      width: 145px;
+      height: 145px;
+      border-radius: 50%;
+      position: relative;
+      flex: none;
+    }
+
+    .donut-chart::after {
+      content: "";
+      position: absolute;
+      inset: 24px;
+      border-radius: 50%;
+      background: white;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 800;
+      color: var(--navy);
+      pointer-events: none;
+    }
+
+    .chart-legend {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .chart-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .chart-legend-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex: none;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status-not-started { background: #e2e8f0; color: #334155; }
+    .status-in-progress { background: #dbeafe; color: #1d4ed8; }
+    .status-completed { background: #dcfce7; color: #166534; }
+    .status-on-hold { background: #fef3c7; color: #92400e; }
+    .status-delayed { background: #fee2e2; color: #b91c1c; }
+
+    .status-select {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 10px;
+      padding: 8px;
+      background: white;
+      font-size: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+      box-shadow: 0 5px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 9px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy), var(--navy-3));
+      color: white;
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, var(--green), var(--green-2));
+      color: white;
+    }
+
+    .btn-yellow {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #342600;
+    }
+
+    .btn-light {
+      background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+      color: var(--navy);
+      border: 1px solid #d8e1ec;
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #fbfdff;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--blue) !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      background: white;
+    }
+
+    .gantt-shell {
+      overflow: auto;
+      max-height: 72vh;
+      border: 1px solid #cfdbea;
+      border-radius: 18px;
+      background: white;
+      position: relative;
+      overscroll-behavior: contain;
+      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns:
+        var(--col-wbs, 115px)
+        var(--col-activity, 210px)
+        var(--col-start, 125px)
+        var(--col-finish, 125px)
+        var(--col-duration, 78px)
+        var(--col-calendar, 150px)
+        var(--col-progress, 82px)
+        var(--col-status, 125px)
+        minmax(760px, 1fr)
+        var(--col-action, 145px);
+      min-width: 1925px;
+      align-items: stretch;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .gantt-row:last-child { border-bottom: 0; }
+
+    .gantt-header {
+      background: linear-gradient(180deg, #f4f7fb, #e8eef6);
+      font-size: 13px;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+
+    .floating-gantt-header {
+      display: none !important;
+    }
+
+    .floating-gantt-header.visible {
+      display: block;
+    }
+
+    .floating-gantt-header-inner {
+      will-change: transform;
+    }
+
+    .floating-gantt-header .gantt-row {
+      border-bottom: 0;
+    }
+
+    .floating-gantt-header .resize-handle {
+      display: none;
+    }
+
+    .floating-gantt-header .sortable-header {
+      cursor: pointer;
+    }
+
+    .sortable-header {
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      gap: 7px;
+    }
+
+    .sortable-header:hover {
+      background: #e2eaf4;
+    }
+
+    .sort-indicator {
+      margin-left: auto;
+      color: #64748b;
+      font-size: 11px;
+      flex: none;
+    }
+
+    .resize-handle {
+      position: absolute;
+      top: 0;
+      right: -4px;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 10;
+    }
+
+    .resize-handle::after {
+      content: "";
+      position: absolute;
+      top: 20%;
+      bottom: 20%;
+      left: 3px;
+      width: 2px;
+      background: #94a3b8;
+      opacity: 0;
+    }
+
+    .sortable-header:hover .resize-handle::after,
+    .resize-handle:hover::after {
+      opacity: 1;
+    }
+
+    body.resizing-column {
+      cursor: col-resize !important;
+      user-select: none !important;
+    }
+
+    .schedule-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid rgba(203, 213, 225, 0.72);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .schedule-control-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .schedule-control {
+      min-width: 180px;
+    }
+
+    .schedule-control.search-control {
+      min-width: min(430px, 100%);
+      flex: 1;
+    }
+
+    .schedule-control select,
+    .schedule-control input {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: white;
+      font-size: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap input {
+      padding-left: 38px;
+      padding-right: 38px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+      color: #64748b;
+      display: none;
+    }
+
+    .group-row {
+      min-width: 1925px;
+      padding: 10px 16px;
+      background: #dbe7f4;
+      color: var(--navy);
+      border-bottom: 1px solid #9fb3ca;
+      font-weight: 800;
+      font-size: 14px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    .group-count {
+      margin-left: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: white;
+      color: #475569;
+      font-size: 12px;
+    }
+
+    .no-results {
+      min-width: 1925px;
+      padding: 28px;
+      text-align: center;
+      color: #64748b;
+      background: white;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .edit-button {
+      background: #dbeafe;
+      color: #1e3a8a;
+    }
+
+    .cancel-edit {
+      display: none;
+    }
+
+    .editing-mode .cancel-edit {
+      display: inline-block;
+    }
+
+    .editing-mode #addActivity {
+      background: #1d4ed8;
+    }
+
+    .cell {
+      padding: 11px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      min-height: 58px;
+    }
+
+    .wbs-cell {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .timeline-cell {
+      position: relative;
+      min-height: 58px;
+      border-right: 1px solid var(--line);
+      overflow: hidden;
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(var(--day-width) - 1px),
+        var(--line) calc(var(--day-width) - 1px),
+        var(--line) var(--day-width)
+      );
+    }
+
+    .timeline-header {
+      min-height: 94px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    .timescale-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      overflow: hidden;
+    }
+
+    .year-band {
+      top: 0;
+      height: 30px;
+      background: var(--navy);
+      color: white;
+      border-bottom: 1px solid #334155;
+    }
+
+    .month-band {
+      top: 30px;
+      height: 32px;
+      background: #dbe7f4;
+      color: var(--navy);
+      border-bottom: 1px solid #9fb3ca;
+    }
+
+    .week-band {
+      top: 62px;
+      height: 32px;
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    .timescale-label {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+      border-right: 1px solid rgba(100, 116, 139, 0.45);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+
+    .year-label {
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      border-right-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .month-label {
+      font-size: 13px;
+    }
+
+    .week-label {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .month-divider,
+    .year-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .month-divider {
+      width: 2px;
+      background: rgba(71, 85, 105, 0.36);
+    }
+
+    .year-divider {
+      width: 3px;
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 14px;
+      height: 30px;
+      border-radius: 7px;
+      overflow: hidden;
+      background: var(--green);
+      min-width: 8px;
+    }
+
+    .gantt-progress {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--navy);
+      opacity: 0.72;
+    }
+
+    .gantt-label {
+      position: relative;
+      z-index: 2;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 0 8px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .activity-number {
+      display: inline-grid;
+      place-items: center;
+      width: 25px;
+      height: 25px;
+      border-radius: 999px;
+      background: #e7f8ec;
+      color: #166534;
+      font-size: 12px;
+      font-weight: 800;
+      margin-right: 8px;
+      flex: none;
+    }
+
+    .status {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .legend-dot {
+      width: 18px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .legend-remain { background: var(--green); }
+    .legend-complete { background: var(--navy); }
+
+    .export-title { display: none; }
+
+    .exporting .no-export { display: none !important; }
+    .exporting .export-title { display: block; margin-bottom: 14px; }
+    .exporting .gantt-shell { overflow: visible; }
+
+    .exporting .floating-gantt-header {
+      display: none !important;
+    }
+    .exporting .gantt-row {
+      grid-template-columns:
+        var(--col-wbs, 115px)
+        var(--col-activity, 210px)
+        var(--col-start, 125px)
+        var(--col-finish, 125px)
+        var(--col-duration, 78px)
+        var(--col-calendar, 150px)
+        var(--col-progress, 82px)
+        var(--col-status, 125px)
+        minmax(760px, 1fr);
+    }
+
+
+    .gantt-header > .cell,
+    .gantt-header > .timeline-cell {
+      background: #eef3f8;
+      position: relative;
+      z-index: 101;
+    }
+
+    .gantt-header .year-band {
+      z-index: 105;
+    }
+
+    .gantt-header .month-band {
+      z-index: 104;
+    }
+
+    .gantt-header .week-band {
+      z-index: 103;
+    }
+
+    .exporting .gantt-shell {
+      max-height: none;
+      overflow: visible;
+    }
+
+    .exporting .gantt-header {
+      position: relative;
+      top: auto;
+      box-shadow: none;
+    }
+
+    @media print {
+      body { background: white; }
+      .no-export { display: none !important; }
+      .page-shell { max-width: none; padding: 0; }
+      .card, .metric { box-shadow: none; }
+      .gantt-shell { overflow: visible; }
+    }
+  
+    #ganttBody .gantt-row {
+      transition: background 0.15s ease;
+    }
+
+    #ganttBody .gantt-row:hover {
+      background: #f8fbff;
+    }
+
+    #ganttBody .gantt-row:hover .cell {
+      background: rgba(239, 246, 255, 0.72);
+    }
+
+    .gantt-bar {
+      box-shadow: 0 5px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 24px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--green), var(--yellow));
+    }
+
+</style>
+</head>
+
+<body>
+  <main id="ganttApp" class="page-shell">
+    <section class="hero">
+      <div class="brand">
+        <div class="brand-left">
+          <div class="brand-mark">S</div>
+          <div>
+            <h1 class="text-3xl font-extrabold tracking-tight">Sarwar Schedule Studio</h1>
+            <p class="text-sm text-slate-300 mt-2 max-w-4xl">Professional project scheduling, WBS control, progress tracking, status analytics, and presentation-ready Gantt reporting.</p>
+            <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10">WBS Planning</span>
+              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10">Live Progress</span>
+              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10">PDF & Excel</span>
+              <span class="px-3 py-1 rounded-full bg-white/10 border border-white/10">Offline Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <label class="company-logo-box" for="companyLogoInput" aria-label="Upload company logo" title="Click to upload company logo" style="cursor:pointer;">
+          <img id="headerCompanyLogo" alt="Company logo" />
+          <div id="headerLogoPlaceholder" class="company-logo-placeholder">
+            ADD COMPANY<br />
+            LOGO
+          </div>
+          <input id="companyLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="display:none;" />
+        </label>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <div class="metric">
+        <div class="metric-label">Activities</div>
+        <div id="activityCount" class="metric-value">0</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Project duration</div>
+        <div id="projectDuration" class="metric-value">0 days</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Overall progress</div>
+        <div id="overallProgress" class="metric-value">0%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Finish date</div>
+        <div id="finishDate" class="metric-value text-lg">-</div>
+      </div>
+    </section>
+
+    <section class="grid lg:grid-cols-2 gap-4 mb-4">
+      <div class="chart-card">
+        <div class="mb-3">
+          <h2 class="section-title text-lg">Overall Completion</h2>
+          <p class="text-sm text-slate-500">Weighted by activity duration</p>
+        </div>
+        <div class="donut-wrap">
+          <div id="progressDonut" class="donut-chart">
+            <div id="progressDonutCenter" class="donut-center">0%</div>
+          </div>
+          <div class="chart-legend">
+            <div class="chart-legend-row">
+              <span class="chart-legend-label"><span class="chart-dot" style="background:#0f172a"></span>Completed</span>
+              <strong id="completedPercentLabel">0%</strong>
+            </div>
+            <div class="chart-legend-row">
+              <span class="chart-legend-label"><span class="chart-dot" style="background:#16a34a"></span>Remaining</span>
+              <strong id="remainingPercentLabel">100%</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="mb-3">
+          <h2 class="section-title text-lg">Activity Status</h2>
+          <p class="text-sm text-slate-500">Number of activities by current status</p>
+        </div>
+        <div class="donut-wrap">
+          <div id="statusDonut" class="donut-chart">
+            <div id="statusDonutCenter" class="donut-center">0<br><span style="font-size:11px;font-weight:600">Activities</span></div>
+          </div>
+          <div id="statusLegend" class="chart-legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="logoHelpSection" class="card logo-control no-export mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="brand-mark" style="background:#0f172a">L</div>
+          <div>
+            <h2 class="font-bold text-xl">Add Company Logo</h2>
+            <p class="text-sm text-slate-600">
+              Click the logo box in the top-right corner to upload your company logo.
+              This section will disappear automatically after the logo is added.
+            </p>
+          </div>
+        </div>
+        <button id="removeLogo" type="button" class="btn btn-light" style="display:none;">Remove logo</button>
+      </div>
+    </section>
+
+    <section class="card no-export mb-4">
+      <div class="mb-4">
+        <h2 class="section-title text-xl">Activity Workspace</h2>
+        <p class="text-sm text-slate-500 mt-1">Create or update schedule activities with dates, calendars, progress, and status.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-8 gap-3">
+        <label>
+          <span class="text-sm font-semibold">WBS</span>
+          <input id="wbs" type="text" value="1.3.1" placeholder="Example: 1.3.1" />
+        </label>
+
+        <label class="lg:col-span-2">
+          <span class="text-sm font-semibold">Activity name</span>
+          <input id="activityName" type="text" value="Mechanical installation" />
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Start date</span>
+          <input id="startDate" type="date" value="2026-08-10" />
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Finish date</span>
+          <input id="finishDateInput" type="date" value="" />
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Duration (optional)</span>
+          <input id="duration" type="number" min="1" value="8" placeholder="Auto" />
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Calendar</span>
+          <select id="calendarType" style="width:100%;border:1px solid #cfd8e3;border-radius:10px;padding:10px 11px;font-size:14px;background:white;">
+            <option value="7day">7 Days / Week</option>
+            <option value="friOff">6 Days / Week — Friday Off</option>
+            <option value="friSatOff">5 Days / Week — Friday & Saturday Off</option>
+            <option value="satSunOff">5 Days / Week — Saturday & Sunday Off</option>
+          </select>
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Progress (%)</span>
+          <input id="progress" type="number" min="0" max="100" value="0" />
+        </label>
+
+        <label>
+          <span class="text-sm font-semibold">Activity status</span>
+          <select id="activityStatus" class="status-select">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Delayed">Delayed</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="text-xs text-slate-500 mt-3">
+        Enter Start + Finish to calculate duration, or enter Start + Duration to calculate finish.
+        Duration is optional. Working days are calculated using the selected calendar.
+      </p>
+
+      <div class="flex flex-wrap gap-2 mt-4">
+        <button id="addActivity" type="button" class="btn btn-green">Add Activity</button>
+        <button id="cancelEdit" type="button" class="btn btn-light cancel-edit">Cancel edit</button>
+        <button id="exportPdf" type="button" class="btn btn-primary">Export PDF</button>
+        <button id="exportExcel" type="button" class="btn btn-yellow">Download Excel Backup</button>
+        <button id="saveProject" type="button" class="btn btn-green">Save Project</button>
+        <button id="downloadBackup" type="button" class="btn btn-primary">Download Backup</button>
+        <label class="btn btn-light" style="display:inline-flex;align-items:center;cursor:pointer;">
+          Load Backup
+          <input id="loadBackup" type="file" accept=".json,application/json" style="display:none;" />
+        </label>
+        <label class="btn btn-yellow" style="display:inline-flex;align-items:center;cursor:pointer;">
+          Load Excel Backup
+          <input id="loadExcel" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" style="display:none;" />
+        </label>
+        <button id="clearSavedProject" type="button" class="btn btn-light">Clear Saved Data</button>
+        <button id="removeLogoToolbar" type="button" class="btn btn-light" style="display:none;">Remove logo</button>
+      </div>
+
+      <p id="message" class="status" aria-live="polite"></p>
+      <p id="saveStatus" class="text-xs text-slate-500 mt-1">Auto-save is active in this browser.</p>
+    </section>
+
+    <section class="schedule-controls no-export">
+      <div class="schedule-control-group" style="flex:1;">
+        <label class="schedule-control search-control">
+          <span class="text-sm font-semibold">Search all columns</span>
+          <div class="search-wrap mt-1">
+            <span class="search-icon">⌕</span>
+            <input id="globalSearch" type="search" placeholder="Search WBS, activity, date, duration, calendar, progress..." />
+            <button id="clearSearch" type="button" class="clear-search" aria-label="Clear search">×</button>
+          </div>
+        </label>
+
+        <label class="schedule-control">
+          <span class="text-sm font-semibold">Group by</span>
+          <select id="groupBy" class="mt-1">
+            <option value="none">No grouping</option>
+            <option value="wbs">WBS</option>
+            <option value="date">Start date</option>
+          </select>
+        </label>
+
+        <label class="schedule-control">
+          <span class="text-sm font-semibold">Date grouping</span>
+          <select id="dateGroupMode" class="mt-1">
+            <option value="month">Month</option>
+            <option value="year">Year</option>
+            <option value="exact">Exact date</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="text-sm text-slate-500">
+        <span id="visibleActivityCount">0</span> activities shown
+
+      </div>
+    </section>
+
+    <section id="exportArea">
+      <div class="export-title">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;">
+          <div>
+            <h1 class="text-2xl font-bold">Sarwar Schedule Studio — Project Gantt</h1>
+            <p id="exportDate" class="text-sm text-slate-500"></p>
+          </div>
+          <img id="exportCompanyLogo" alt="Company logo" style="display:none;max-width:210px;max-height:90px;object-fit:contain;" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-end gap-3 mb-3">
+        <div>
+          <h2 class="section-title text-xl">Project Schedule</h2>
+          <p id="rangeLabel" class="text-sm text-slate-500"></p>
+        </div>
+
+        <div class="flex gap-4 text-sm">
+          <span class="flex items-center gap-2"><span class="legend-dot legend-remain"></span>Remaining</span>
+          <span class="flex items-center gap-2"><span class="legend-dot legend-complete"></span>Completed</span>
+        </div>
+      </div>
+
+      <div id="floatingGanttHeader" class="floating-gantt-header no-export" aria-hidden="true">
+        <div id="floatingGanttHeaderInner" class="floating-gantt-header-inner"></div>
+      </div>
+
+      <div class="gantt-shell">
+        <div id="ganttHeaderRow" class="gantt-row gantt-header">
+          <div class="cell sortable-header" data-sort="wbs" data-column="wbs">
+            <span>WBS</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="wbs"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="name" data-column="activity">
+            <span>Activity</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="activity"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="start" data-column="start">
+            <span>Start</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="start"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="finish" data-column="finish">
+            <span>Finish</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="finish"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="duration" data-column="duration">
+            <span>Duration</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="duration"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="calendar" data-column="calendar">
+            <span>Calendar</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="calendar"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="progress" data-column="progress">
+            <span>Progress</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="progress"></span>
+          </div>
+          <div class="cell sortable-header" data-sort="status" data-column="status">
+            <span>Status</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="status"></span>
+          </div>
+          <div id="timelineHeader" class="timeline-cell timeline-header"></div>
+          <div class="cell no-export sortable-header" data-column="action">
+            <span>Action</span><span class="resize-handle" data-resize="action"></span>
+          </div>
+        </div>
+        <div id="ganttBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DAY_MS = 86400000;
+
+    const sampleActivities = [
+      { id: 1, wbs: "1.1", name: "Engineering design", start: "2026-07-17", duration: 8, calendar: "7day", progress: 100, status: "Completed" },
+      { id: 2, wbs: "1.2", name: "Material procurement", start: "2026-07-22", duration: 14, calendar: "friOff", progress: 65, status: "In Progress" },
+      { id: 3, wbs: "1.3", name: "Site preparation", start: "2026-07-28", duration: 7, calendar: "friOff", progress: 35, status: "In Progress" },
+      { id: 4, wbs: "1.4", name: "Civil construction", start: "2026-08-02", duration: 12, calendar: "friSatOff", progress: 10, status: "In Progress" },
+      { id: 5, wbs: "1.5", name: "Testing and handover", start: "2026-08-14", duration: 4, calendar: "7day", progress: 0, status: "Not Started" }
+    ];
+
+    let activities = sampleActivities.map(item => ({ ...item }));
+    let nextId = 6;
+
+    const el = {
+      app: document.getElementById("ganttApp"),
+      exportArea: document.getElementById("exportArea"),
+      wbs: document.getElementById("wbs"),
+      name: document.getElementById("activityName"),
+      start: document.getElementById("startDate"),
+      finishInput: document.getElementById("finishDateInput"),
+      duration: document.getElementById("duration"),
+      calendarType: document.getElementById("calendarType"),
+      progress: document.getElementById("progress"),
+      activityStatus: document.getElementById("activityStatus"),
+      add: document.getElementById("addActivity"),
+      cancelEdit: document.getElementById("cancelEdit"),
+      pdf: document.getElementById("exportPdf"),
+      excel: document.getElementById("exportExcel"),
+      body: document.getElementById("ganttBody"),
+      header: document.getElementById("timelineHeader"),
+      count: document.getElementById("activityCount"),
+      projectDuration: document.getElementById("projectDuration"),
+      overallProgress: document.getElementById("overallProgress"),
+      finish: document.getElementById("finishDate"),
+      range: document.getElementById("rangeLabel"),
+      message: document.getElementById("message"),
+      exportDate: document.getElementById("exportDate"),
+      companyLogoInput: document.getElementById("companyLogoInput"),
+      headerCompanyLogo: document.getElementById("headerCompanyLogo"),
+      headerLogoPlaceholder: document.getElementById("headerLogoPlaceholder"),
+      exportCompanyLogo: document.getElementById("exportCompanyLogo"),
+      removeLogo: document.getElementById("removeLogo"),
+      removeLogoToolbar: document.getElementById("removeLogoToolbar"),
+      logoHelpSection: document.getElementById("logoHelpSection"),
+      saveProject: document.getElementById("saveProject"),
+      downloadBackup: document.getElementById("downloadBackup"),
+      loadBackup: document.getElementById("loadBackup"),
+      loadExcel: document.getElementById("loadExcel"),
+      clearSavedProject: document.getElementById("clearSavedProject"),
+      saveStatus: document.getElementById("saveStatus"),
+      progressDonut: document.getElementById("progressDonut"),
+      progressDonutCenter: document.getElementById("progressDonutCenter"),
+      completedPercentLabel: document.getElementById("completedPercentLabel"),
+      remainingPercentLabel: document.getElementById("remainingPercentLabel"),
+      statusDonut: document.getElementById("statusDonut"),
+      statusDonutCenter: document.getElementById("statusDonutCenter"),
+      statusLegend: document.getElementById("statusLegend"),
+      ganttHeaderRow: document.getElementById("ganttHeaderRow"),
+      globalSearch: document.getElementById("globalSearch"),
+      clearSearch: document.getElementById("clearSearch"),
+      groupBy: document.getElementById("groupBy"),
+      dateGroupMode: document.getElementById("dateGroupMode"),
+      visibleActivityCount: document.getElementById("visibleActivityCount"),
+      floatingGanttHeader: document.getElementById("floatingGanttHeader"),
+      floatingGanttHeaderInner: document.getElementById("floatingGanttHeaderInner")
+    };
+
+    let companyLogoDataUrl = "";
+    const STORAGE_KEY = "sarwar_gantt_project_v1";
+    const COLUMN_STORAGE_KEY = "sarwar_gantt_column_widths_v1";
+    let saveTimer = null;
+    let editingActivityId = null;
+    let sortState = { key: "wbs", direction: "asc" };
+    let searchTerm = "";
+    let groupMode = "none";
+    let dateGroupMode = "month";
+
+    const columnMinimums = {
+      wbs: 85,
+      activity: 150,
+      start: 110,
+      finish: 110,
+      duration: 75,
+      calendar: 120,
+      progress: 82,
+      status: 110,
+      action: 125
+    };
+
+    function parseDate(value) {
+      return new Date(value + "T00:00:00");
+    }
+
+    function addDays(date, days) {
+      return new Date(date.getTime() + days * DAY_MS);
+    }
+
+    function diffDays(first, second) {
+      return Math.round((second.getTime() - first.getTime()) / DAY_MS);
+    }
+
+    function isWorkingDay(date, calendarType) {
+      const day = date.getDay(); // 0 Sun, 5 Fri, 6 Sat
+      if (calendarType === "friOff") return day !== 5;
+      if (calendarType === "friSatOff") return day !== 5 && day !== 6;
+      if (calendarType === "satSunOff") return day !== 6 && day !== 0;
+      return true;
+    }
+
+    function addWorkingDays(startDate, duration, calendarType) {
+      const date = new Date(startDate);
+      let counted = 0;
+
+      while (counted < duration) {
+        if (isWorkingDay(date, calendarType)) counted++;
+        if (counted < duration) date.setDate(date.getDate() + 1);
+      }
+      return date;
+    }
+
+    function workingDaysBetween(startDate, finishDate, calendarType) {
+      if (finishDate < startDate) return 0;
+      const date = new Date(startDate);
+      let count = 0;
+
+      while (date <= finishDate) {
+        if (isWorkingDay(date, calendarType)) count++;
+        date.setDate(date.getDate() + 1);
+      }
+      return count;
+    }
+
+    function finishDate(activity) {
+      return addWorkingDays(
+        parseDate(activity.start),
+        Math.max(1, activity.duration),
+        activity.calendar || "7day"
+      );
+    }
+
+    function normaliseStatus(status, progress = 0) {
+      const valid = ["Not Started", "In Progress", "Completed", "On Hold", "Delayed"];
+      if (valid.includes(status)) return status;
+      if (Number(progress) >= 100) return "Completed";
+      if (Number(progress) > 0) return "In Progress";
+      return "Not Started";
+    }
+
+    function statusClass(status) {
+      return {
+        "Not Started": "status-not-started",
+        "In Progress": "status-in-progress",
+        "Completed": "status-completed",
+        "On Hold": "status-on-hold",
+        "Delayed": "status-delayed"
+      }[status] || "status-not-started";
+    }
+
+    function calendarLabel(calendarType) {
+      const labels = {
+        "7day": "7 Days / Week",
+        "friOff": "6 Days — Friday Off",
+        "friSatOff": "5 Days — Friday & Saturday Off",
+        "satSunOff": "5 Days — Saturday & Sunday Off"
+      };
+      return labels[calendarType] || labels["7day"];
+    }
+
+    function isoDate(date) {
+      return date.toISOString().slice(0, 10);
+    }
+
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function compareText(a, b) {
+      return String(a || "").localeCompare(String(b || ""), undefined, {
+        numeric: true,
+        sensitivity: "base"
+      });
+    }
+
+    function activitySearchText(activity) {
+      const finish = finishDate(activity);
+      const status = activity.progress >= 100
+        ? "Completed"
+        : activity.progress > 0
+          ? "In Progress"
+          : "Not Started";
+
+      return [
+        activity.wbs,
+        activity.name,
+        activity.start,
+        formatDate(parseDate(activity.start)),
+        isoDate(finish),
+        formatDate(finish),
+        activity.duration,
+        `${activity.duration}d`,
+        calendarLabel(activity.calendar),
+        activity.progress,
+        `${activity.progress}%`,
+        activity.status || status
+      ].join(" ").toLowerCase();
+    }
+
+    function filteredActivities() {
+      const term = searchTerm.trim().toLowerCase();
+      if (!term) return activities.slice();
+      return activities.filter(activity => activitySearchText(activity).includes(term));
+    }
+
+    function dateGroupLabel(activity) {
+      const date = parseDate(activity.start);
+
+      if (dateGroupMode === "year") {
+        return String(date.getFullYear());
+      }
+
+      if (dateGroupMode === "exact") {
+        return formatDate(date);
+      }
+
+      return new Intl.DateTimeFormat("en-GB", {
+        month: "long",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function groupKey(activity) {
+      if (groupMode === "wbs") return activity.wbs || "No WBS";
+      if (groupMode === "date") return dateGroupLabel(activity);
+      return "";
+    }
+
+    function groupedActivities(list) {
+      if (groupMode === "none") return [{ label: "", activities: list }];
+
+      const groups = new Map();
+
+      list.forEach(activity => {
+        const key = groupKey(activity);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(activity);
+      });
+
+      return Array.from(groups.entries()).map(([label, grouped]) => ({
+        label,
+        activities: grouped
+      }));
+    }
+
+    function sortedActivities() {
+      const direction = sortState.direction === "asc" ? 1 : -1;
+
+      return filteredActivities().sort((a, b) => {
+        let result = 0;
+
+        if (sortState.key === "wbs") result = compareText(a.wbs, b.wbs);
+        else if (sortState.key === "name") result = compareText(a.name, b.name);
+        else if (sortState.key === "start") result = parseDate(a.start) - parseDate(b.start);
+        else if (sortState.key === "finish") result = finishDate(a) - finishDate(b);
+        else if (sortState.key === "duration") result = Number(a.duration) - Number(b.duration);
+        else if (sortState.key === "calendar") result = compareText(calendarLabel(a.calendar), calendarLabel(b.calendar));
+        else if (sortState.key === "progress") result = Number(a.progress) - Number(b.progress);
+        else if (sortState.key === "status") result = compareText(a.status, b.status);
+
+        if (result === 0) result = Number(a.id) - Number(b.id);
+        return result * direction;
+      });
+    }
+
+    function updateSortIndicators() {
+      function buildFloatingHeader() {
+      const originalHeader = document.getElementById("ganttHeaderRow");
+      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
+      if (!originalHeader || !ganttShell) return;
+
+      const clone = originalHeader.cloneNode(true);
+      clone.id = "floatingGanttHeaderRow";
+
+      clone.querySelectorAll(".resize-handle").forEach(handle => handle.remove());
+
+      clone.querySelectorAll(".sortable-header[data-sort]").forEach(header => {
+        header.addEventListener("click", () => {
+          sortByColumn(header.dataset.sort);
+          refreshFloatingHeader();
+        });
+      });
+
+      el.floatingGanttHeaderInner.innerHTML = "";
+      el.floatingGanttHeaderInner.appendChild(clone);
+
+      syncFloatingHeaderGeometry();
+    }
+
+    function refreshFloatingHeader() {
+      buildFloatingHeader();
+      updateFloatingHeaderVisibility();
+    }
+
+    function syncFloatingHeaderGeometry() {
+      const originalHeader = document.getElementById("ganttHeaderRow");
+      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
+      const floatingRow = document.getElementById("floatingGanttHeaderRow");
+
+      if (!originalHeader || !ganttShell || !floatingRow) return;
+
+      const shellRect = ganttShell.getBoundingClientRect();
+      const headerRect = originalHeader.getBoundingClientRect();
+
+      el.floatingGanttHeader.style.left = `${shellRect.left}px`;
+      el.floatingGanttHeader.style.width = `${shellRect.width}px`;
+      el.floatingGanttHeader.style.height = `${headerRect.height}px`;
+
+      floatingRow.style.width = `${originalHeader.scrollWidth}px`;
+      floatingRow.style.minWidth = `${originalHeader.scrollWidth}px`;
+
+      el.floatingGanttHeaderInner.style.width = `${originalHeader.scrollWidth}px`;
+      el.floatingGanttHeaderInner.style.transform = `translateX(${-ganttShell.scrollLeft}px)`;
+    }
+
+    function updateFloatingHeaderVisibility() {
+      const originalHeader = document.getElementById("ganttHeaderRow");
+      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
+      if (!originalHeader || !ganttShell) return;
+
+      const headerRect = originalHeader.getBoundingClientRect();
+      const shellRect = ganttShell.getBoundingClientRect();
+      const shouldShow = headerRect.top < 0 && shellRect.bottom > headerRect.height;
+
+      el.floatingGanttHeader.classList.toggle("visible", shouldShow);
+      el.floatingGanttHeader.setAttribute("aria-hidden", shouldShow ? "false" : "true");
+
+      if (shouldShow) syncFloatingHeaderGeometry();
+    }
+
+    function initialiseFloatingHeader() {
+      const originalHeader = document.getElementById("ganttHeaderRow");
+      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
+      if (!originalHeader || !ganttShell) return;
+
+      buildFloatingHeader();
+
+      window.addEventListener("scroll", updateFloatingHeaderVisibility, { passive: true });
+      window.addEventListener("resize", () => {
+        refreshFloatingHeader();
+      });
+
+      ganttShell.addEventListener("scroll", () => {
+        el.floatingGanttHeaderInner.style.transform = `translateX(${-ganttShell.scrollLeft}px)`;
+      }, { passive: true });
+
+      const observer = new ResizeObserver(() => refreshFloatingHeader());
+      observer.observe(originalHeader);
+      observer.observe(ganttShell);
+
+      updateFloatingHeaderVisibility();
+    }
+
+    el.globalSearch.addEventListener("input", () => {
+      searchTerm = el.globalSearch.value;
+      el.clearSearch.style.display = searchTerm ? "block" : "none";
+      render();
+    });
+
+    el.clearSearch.addEventListener("click", () => {
+      el.globalSearch.value = "";
+      searchTerm = "";
+      el.clearSearch.style.display = "none";
+      el.globalSearch.focus();
+      render();
+    });
+
+    el.groupBy.addEventListener("change", () => {
+      groupMode = el.groupBy.value;
+      el.dateGroupMode.disabled = groupMode !== "date";
+      render();
+    });
+
+    el.dateGroupMode.addEventListener("change", () => {
+      dateGroupMode = el.dateGroupMode.value;
+      render();
+    });
+
+    el.dateGroupMode.disabled = true;
+
+    document.querySelectorAll(".sortable-header[data-sort]").forEach(header => {
+        const indicator = header.querySelector(".sort-indicator");
+        if (!indicator) return;
+        indicator.textContent = header.dataset.sort === sortState.key
+          ? (sortState.direction === "asc" ? "▲" : "▼")
+          : "↕";
+      });
+    }
+
+    function sortByColumn(key) {
+      if (sortState.key === key) {
+        sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+      } else {
+        sortState = { key, direction: "asc" };
+      }
+      render();
+    }
+
+    function setColumnWidth(column, width) {
+      const min = columnMinimums[column] || 70;
+      const safeWidth = Math.max(min, Math.round(width));
+      document.documentElement.style.setProperty(`--col-${column}`, `${safeWidth}px`);
+    }
+
+    function saveColumnWidths() {
+      const widths = {};
+      Object.keys(columnMinimums).forEach(column => {
+        const value = getComputedStyle(document.documentElement)
+          .getPropertyValue(`--col-${column}`)
+          .trim();
+        if (value) widths[column] = value;
+      });
+      localStorage.setItem(COLUMN_STORAGE_KEY, JSON.stringify(widths));
+    }
+
+    function restoreColumnWidths() {
+      try {
+        const widths = JSON.parse(localStorage.getItem(COLUMN_STORAGE_KEY) || "{}");
+        Object.entries(widths).forEach(([column, value]) => {
+          const width = parseFloat(value);
+          if (Number.isFinite(width)) setColumnWidth(column, width);
+        });
+      } catch (error) {
+        console.warn("Column widths could not be restored.", error);
+      }
+    }
+
+    function initialiseColumnResizing() {
+      document.querySelectorAll(".resize-handle").forEach(handle => {
+        handle.addEventListener("mousedown", event => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          const column = handle.dataset.resize;
+          const header = handle.parentElement;
+          const startX = event.clientX;
+          const startWidth = header.getBoundingClientRect().width;
+
+          document.body.classList.add("resizing-column");
+
+          const move = moveEvent => {
+            setColumnWidth(column, startWidth + (moveEvent.clientX - startX));
+          };
+
+          const stop = () => {
+            document.removeEventListener("mousemove", move);
+            document.removeEventListener("mouseup", stop);
+            document.body.classList.remove("resizing-column");
+            saveColumnWidths();
+          };
+
+          document.addEventListener("mousemove", move);
+          document.addEventListener("mouseup", stop);
+        });
+      });
+    }
+
+    function projectRange() {
+      if (!activities.length) {
+        const today = new Date();
+        return { start: today, finish: today, totalDays: 1 };
+      }
+
+      const starts = activities.map(item => parseDate(item.start));
+      const finishes = activities.map(item => finishDate(item));
+      const start = new Date(Math.min(...starts.map(date => date.getTime())));
+      const finish = new Date(Math.max(...finishes.map(date => date.getTime())));
+
+      return {
+        start,
+        finish,
+        totalDays: Math.max(1, diffDays(start, finish) + 1)
+      };
+    }
+
+    function isoWeekNumber(date) {
+      const temp = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const day = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - day);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / DAY_MS) + 1) / 7);
+    }
+
+    function addScaleSegment(container, className, labelText, startOffset, widthDays, totalDays) {
+      if (widthDays <= 0) return;
+      const segment = document.createElement("div");
+      segment.className = `timescale-label ${className}`;
+      segment.style.left = `${startOffset / totalDays * 100}%`;
+      segment.style.width = `${widthDays / totalDays * 100}%`;
+      segment.textContent = labelText;
+      segment.title = labelText;
+      container.appendChild(segment);
+    }
+
+    function renderHeader(range) {
+      el.header.innerHTML = "";
+      el.header.style.setProperty("--day-width", `${100 / range.totalDays}%`);
+
+      const yearBand = document.createElement("div");
+      yearBand.className = "timescale-band year-band";
+
+      const monthBand = document.createElement("div");
+      monthBand.className = "timescale-band month-band";
+
+      const weekBand = document.createElement("div");
+      weekBand.className = "timescale-band week-band";
+
+      // Year segments
+      let cursor = new Date(range.start);
+      while (cursor <= range.finish) {
+        const year = cursor.getFullYear();
+        const nextYear = new Date(year + 1, 0, 1);
+        const segmentEnd = nextYear <= range.finish ? addDays(nextYear, -1) : range.finish;
+        const offset = diffDays(range.start, cursor);
+        const width = diffDays(cursor, segmentEnd) + 1;
+        addScaleSegment(yearBand, "year-label", String(year), offset, width, range.totalDays);
+        cursor = addDays(segmentEnd, 1);
+      }
+
+      // Month segments
+      cursor = new Date(range.start);
+      while (cursor <= range.finish) {
+        const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+        const nextMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1);
+        const segmentStart = cursor > monthStart ? cursor : monthStart;
+        const segmentEnd = nextMonth <= range.finish ? addDays(nextMonth, -1) : range.finish;
+        const offset = diffDays(range.start, segmentStart);
+        const width = diffDays(segmentStart, segmentEnd) + 1;
+        const label = new Intl.DateTimeFormat("en-GB", {
+          month: "long",
+          year: width > 45 ? "numeric" : undefined
+        }).format(segmentStart);
+        addScaleSegment(monthBand, "month-label", label, offset, width, range.totalDays);
+        cursor = addDays(segmentEnd, 1);
+      }
+
+      // Adaptive week/day labels to avoid overlapping text.
+      const step = range.totalDays > 730 ? 28 : range.totalDays > 365 ? 14 : 7;
+      for (let offset = 0; offset < range.totalDays; offset += step) {
+        const date = addDays(range.start, offset);
+        const width = Math.min(step, range.totalDays - offset);
+        const week = String(isoWeekNumber(date)).padStart(2, "0");
+        const label = range.totalDays > 730
+          ? new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(date)
+          : `W${week} · ${new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(date)}`;
+        addScaleSegment(weekBand, "week-label", label, offset, width, range.totalDays);
+      }
+
+      el.header.append(yearBand, monthBand, weekBand);
+    }
+
+    function renderMetrics(range) {
+      const totalDuration = activities.reduce((sum, item) => sum + item.duration, 0);
+      const weightedProgress = activities.reduce(
+        (sum, item) => sum + item.duration * item.progress,
+        0
+      );
+
+      el.count.textContent = activities.length;
+      el.projectDuration.textContent = `${range.totalDays} days`;
+      el.overallProgress.textContent = `${totalDuration ? Math.round(weightedProgress / totalDuration) : 0}%`;
+      el.finish.textContent = formatDate(range.finish);
+      el.range.textContent = `${formatDate(range.start)} – ${formatDate(range.finish)}`;
+    }
+
+    function clearActivityForm() {
+      editingActivityId = null;
+      el.app.classList.remove("editing-mode");
+      el.add.textContent = "Add activity";
+      el.wbs.value = "";
+      el.name.value = "";
+      el.start.value = "";
+      el.finishInput.value = "";
+      el.duration.value = "";
+      el.calendarType.value = "7day";
+      el.progress.value = "0";
+      el.activityStatus.value = "Not Started";
+    }
+
+    function beginEditActivity(activity) {
+      editingActivityId = activity.id;
+      el.app.classList.add("editing-mode");
+      el.add.textContent = "Update activity";
+
+      el.wbs.value = activity.wbs;
+      el.name.value = activity.name;
+      el.start.value = activity.start;
+      el.finishInput.value = isoDate(finishDate(activity));
+      el.duration.value = activity.duration;
+      el.calendarType.value = activity.calendar || "7day";
+      el.progress.value = activity.progress;
+      el.activityStatus.value = normaliseStatus(activity.status, activity.progress);
+
+      el.message.textContent = `Editing: ${activity.name}`;
+      window.scrollTo({ top: el.wbs.getBoundingClientRect().top + window.scrollY - 130, behavior: "smooth" });
+    }
+
+    function renderDashboardCharts() {
+      const totalDuration = activities.reduce((sum, item) => sum + Number(item.duration || 0), 0);
+      const weightedComplete = activities.reduce(
+        (sum, item) => sum + Number(item.duration || 0) * Number(item.progress || 0),
+        0
+      );
+
+      const completed = totalDuration ? Math.round(weightedComplete / totalDuration) : 0;
+      const remaining = Math.max(0, 100 - completed);
+
+      el.progressDonut.style.background =
+        `conic-gradient(#0f172a 0 ${completed}%, #16a34a ${completed}% 100%)`;
+      el.progressDonutCenter.textContent = `${completed}%`;
+      el.completedPercentLabel.textContent = `${completed}%`;
+      el.remainingPercentLabel.textContent = `${remaining}%`;
+
+      const statuses = ["Not Started", "In Progress", "Completed", "On Hold", "Delayed"];
+      const colors = {
+        "Not Started": "#94a3b8",
+        "In Progress": "#3b82f6",
+        "Completed": "#16a34a",
+        "On Hold": "#f59e0b",
+        "Delayed": "#ef4444"
+      };
+
+      const counts = Object.fromEntries(statuses.map(status => [status, 0]));
+      activities.forEach(activity => {
+        const status = normaliseStatus(activity.status, activity.progress);
+        counts[status] += 1;
+      });
+
+      const total = Math.max(activities.length, 1);
+      let angle = 0;
+      const stops = [];
+
+      statuses.forEach(status => {
+        const share = counts[status] / total * 100;
+        const next = angle + share;
+        stops.push(`${colors[status]} ${angle}% ${next}%`);
+        angle = next;
+      });
+
+      el.statusDonut.style.background = activities.length
+        ? `conic-gradient(${stops.join(",")})`
+        : "#e2e8f0";
+
+      el.statusDonutCenter.innerHTML =
+        `${activities.length}<br><span style="font-size:11px;font-weight:600">Activities</span>`;
+
+      el.statusLegend.innerHTML = "";
+      statuses.forEach(status => {
+        const row = document.createElement("div");
+        row.className = "chart-legend-row";
+        row.innerHTML = `
+          <span class="chart-legend-label">
+            <span class="chart-dot" style="background:${colors[status]}"></span>${status}
+          </span>
+          <strong>${counts[status]}</strong>
+        `;
+        el.statusLegend.appendChild(row);
+      });
+    }
+
+    function renderRows(range) {
+      el.body.innerHTML = "";
+
+      const ordered = sortedActivities();
+      el.visibleActivityCount.textContent = ordered.length;
+
+      if (!ordered.length) {
+        el.body.innerHTML = '<div class="no-results">No activities match the current search.</div>';
+        return;
+      }
+
+      const groups = groupedActivities(ordered);
+      let displayIndex = 0;
+
+      groups.forEach(group => {
+        if (groupMode !== "none") {
+          const groupRow = document.createElement("div");
+          groupRow.className = "group-row";
+          groupRow.innerHTML = `${group.label}<span class="group-count">${group.activities.length}</span>`;
+          el.body.appendChild(groupRow);
+        }
+
+        group.activities.forEach(activity => {
+          displayIndex += 1;
+
+          const row = document.createElement("div");
+          row.className = "gantt-row";
+
+          const wbsCell = document.createElement("div");
+          wbsCell.className = "cell wbs-cell";
+          wbsCell.textContent = activity.wbs;
+
+          const nameCell = document.createElement("div");
+          nameCell.className = "cell";
+          const num = document.createElement("span");
+          num.className = "activity-number";
+          num.textContent = displayIndex;
+          const name = document.createElement("span");
+          name.textContent = activity.name;
+          nameCell.append(num, name);
+
+          const startCell = document.createElement("div");
+          startCell.className = "cell text-sm";
+          startCell.textContent = formatDate(parseDate(activity.start));
+
+          const finishCell = document.createElement("div");
+          finishCell.className = "cell text-sm";
+          finishCell.textContent = formatDate(finishDate(activity));
+
+          const durationCell = document.createElement("div");
+          durationCell.className = "cell text-sm";
+          durationCell.textContent = `${activity.duration}d`;
+
+          const calendarCell = document.createElement("div");
+          calendarCell.className = "cell text-xs";
+          calendarCell.textContent = calendarLabel(activity.calendar);
+
+          const progressCell = document.createElement("div");
+          progressCell.className = "cell";
+          const progressInput = document.createElement("input");
+          progressInput.type = "number";
+          progressInput.min = "0";
+          progressInput.max = "100";
+          progressInput.value = activity.progress;
+          progressInput.style.padding = "6px";
+          function applyLiveProgressUpdate() {
+            activity.progress = Math.max(0, Math.min(100, Number(progressInput.value) || 0));
+
+            if (!["On Hold", "Delayed"].includes(activity.status)) {
+              activity.status = activity.progress >= 100
+                ? "Completed"
+                : activity.progress > 0
+                  ? "In Progress"
+                  : "Not Started";
+            }
+
+            statusSelect.value = normaliseStatus(activity.status, activity.progress);
+
+            const currentRange = projectRange();
+            renderMetrics(currentRange);
+            renderDashboardCharts();
+            scheduleAutoSave();
+
+            const currentBar = timeline.querySelector(".gantt-progress");
+            const currentLabel = timeline.querySelector(".gantt-label");
+            if (currentBar) currentBar.style.width = `${activity.progress}%`;
+            if (currentLabel) currentLabel.textContent = `${activity.wbs} · ${activity.progress}%`;
+          }
+
+          progressInput.addEventListener("input", applyLiveProgressUpdate);
+          progressInput.addEventListener("change", () => {
+            applyLiveProgressUpdate();
+            render();
+          });
+          progressCell.appendChild(progressInput);
+
+          const statusCell = document.createElement("div");
+          statusCell.className = "cell";
+          const statusSelect = document.createElement("select");
+          statusSelect.className = "status-select";
+          ["Not Started", "In Progress", "Completed", "On Hold", "Delayed"].forEach(status => {
+            const option = document.createElement("option");
+            option.value = status;
+            option.textContent = status;
+            statusSelect.appendChild(option);
+          });
+          statusSelect.value = normaliseStatus(activity.status, activity.progress);
+          statusSelect.addEventListener("change", () => {
+            activity.status = statusSelect.value;
+
+            if (activity.status === "Completed") {
+              activity.progress = 100;
+            } else if (activity.status === "Not Started" && activity.progress > 0) {
+              activity.progress = 0;
+            }
+
+            progressInput.value = activity.progress;
+
+            const currentRange = projectRange();
+            renderMetrics(currentRange);
+            renderDashboardCharts();
+            scheduleAutoSave();
+
+            render();
+          });
+          statusCell.appendChild(statusSelect);
+
+          const timeline = document.createElement("div");
+          timeline.className = "timeline-cell";
+          timeline.style.setProperty("--day-width", `${100 / range.totalDays}%`);
+
+          let dividerCursor = new Date(range.start.getFullYear(), range.start.getMonth() + 1, 1);
+          while (dividerCursor <= range.finish) {
+            const divider = document.createElement("div");
+            divider.className = dividerCursor.getMonth() === 0 ? "year-divider" : "month-divider";
+            divider.style.left = `${diffDays(range.start, dividerCursor) / range.totalDays * 100}%`;
+            timeline.appendChild(divider);
+            dividerCursor = new Date(dividerCursor.getFullYear(), dividerCursor.getMonth() + 1, 1);
+          }
+
+          const offset = diffDays(range.start, parseDate(activity.start));
+          const bar = document.createElement("div");
+          bar.className = "gantt-bar";
+          bar.style.left = `${offset / range.totalDays * 100}%`;
+          bar.style.width = `${Math.max(0.3, diffDays(parseDate(activity.start), finishDate(activity)) + 1) / range.totalDays * 100}%`;
+
+          const complete = document.createElement("div");
+          complete.className = "gantt-progress";
+          complete.style.width = `${activity.progress}%`;
+
+          const barLabel = document.createElement("span");
+          barLabel.className = "gantt-label";
+          barLabel.textContent = `${activity.wbs} · ${activity.progress}%`;
+
+          bar.append(complete, barLabel);
+          timeline.appendChild(bar);
+
+          const action = document.createElement("div");
+          action.className = "cell no-export action-buttons";
+
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "btn edit-button";
+          edit.textContent = "Edit";
+          edit.addEventListener("click", () => beginEditActivity(activity));
+
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "btn btn-light";
+          remove.textContent = "Delete";
+          remove.addEventListener("click", () => {
+            if (editingActivityId === activity.id) clearActivityForm();
+            activities = activities.filter(item => item.id !== activity.id);
+            el.message.textContent = `${activity.name} removed.`;
+            render();
+          });
+
+          action.append(edit, remove);
+          row.append(wbsCell, nameCell, startCell, finishCell, durationCell, calendarCell, progressCell, statusCell, timeline, action);
+          el.body.appendChild(row);
+        });
+      });
+    }
+
+    function render() {
+      const range = projectRange();
+      renderHeader(range);
+      renderMetrics(range);
+      renderRows(range);
+      renderDashboardCharts();
+      updateSortIndicators();
+      scheduleAutoSave();
+
+      if (document.getElementById("floatingGanttHeaderRow")) {
+        requestAnimationFrame(refreshFloatingHeader);
+      }
+    }
+
+    function addActivity() {
+      const wbs = el.wbs.value.trim();
+      const name = el.name.value.trim();
+      const start = el.start.value;
+      const finishValue = el.finishInput.value;
+      const durationValue = el.duration.value.trim();
+      const calendar = el.calendarType.value;
+      const progress = Number(el.progress.value);
+      const status = el.activityStatus.value;
+
+      if (!wbs || !name || !start) {
+        el.message.textContent = "Please enter WBS, activity name, and start date.";
+        return;
+      }
+
+      let duration = durationValue ? Math.round(Number(durationValue)) : 0;
+      let calculatedFinish = null;
+
+      if (finishValue) {
+        const startDate = parseDate(start);
+        const selectedFinish = parseDate(finishValue);
+
+        if (selectedFinish < startDate) {
+          el.message.textContent = "Finish date cannot be earlier than start date.";
+          return;
+        }
+
+        duration = workingDaysBetween(startDate, selectedFinish, calendar);
+        if (duration < 1) {
+          el.message.textContent = "The selected date range contains no working days under this calendar.";
+          return;
+        }
+        calculatedFinish = selectedFinish;
+      } else if (duration > 0) {
+        calculatedFinish = addWorkingDays(parseDate(start), duration, calendar);
+      } else {
+        el.message.textContent = "Enter either a finish date or a duration.";
+        return;
+      }
+
+      const activityData = {
+        wbs,
+        name,
+        start,
+        duration,
+        calendar,
+        progress: Math.max(0, Math.min(100, Number.isFinite(progress) ? progress : 0)),
+        status: normaliseStatus(status, progress)
+      };
+
+      if (editingActivityId !== null) {
+        const index = activities.findIndex(item => item.id === editingActivityId);
+        if (index >= 0) {
+          activities[index] = { ...activities[index], ...activityData };
+          el.message.textContent =
+            `${name} updated. Finish: ${formatDate(calculatedFinish)}; Duration: ${duration} working days.`;
+        }
+      } else {
+        activities.push({
+          id: nextId++,
+          ...activityData
+        });
+        el.message.textContent =
+          `${name} added under WBS ${wbs}. Finish: ${formatDate(calculatedFinish)}; Duration: ${duration} working days.`;
+      }
+
+      clearActivityForm();
+      render();
+    }
+
+    function projectPayload() {
+      return {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        nextId,
+        companyLogoDataUrl,
+        activities: activities.map(item => ({ ...item }))
+      };
+    }
+
+    function saveProjectToBrowser(showMessage = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectPayload()));
+        const savedTime = new Intl.DateTimeFormat("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }).format(new Date());
+        el.saveStatus.textContent = `Saved in this browser at ${savedTime}.`;
+        if (showMessage) el.message.textContent = "Project saved successfully in this browser.";
+        return true;
+      } catch (error) {
+        console.error(error);
+        el.saveStatus.textContent = "Auto-save failed. Browser storage may be blocked or full.";
+        if (showMessage) el.message.textContent = "Project could not be saved in this browser.";
+        return false;
+      }
+    }
+
+    function scheduleAutoSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => saveProjectToBrowser(false), 350);
+    }
+
+    function restoreProjectFromBrowser() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.activities)) return false;
+
+        activities = data.activities.map(item => ({
+          id: Number(item.id),
+          wbs: String(item.wbs || ""),
+          name: String(item.name || ""),
+          start: String(item.start || ""),
+          duration: Math.max(1, Number(item.duration) || 1),
+          calendar: item.calendar || "7day",
+          progress: Math.max(0, Math.min(100, Number(item.progress) || 0)),
+          status: normaliseStatus(item.status, item.progress)
+        }));
+
+        nextId = Number(data.nextId) || (activities.reduce((m, x) => Math.max(m, x.id), 0) + 1);
+        applyCompanyLogo(data.companyLogoDataUrl || "");
+        el.message.textContent = "Your previously saved schedule has been restored.";
+        return true;
+      } catch (error) {
+        console.error(error);
+        return false;
+      }
+    }
+
+    function downloadProjectBackup() {
+      const payload = JSON.stringify(projectPayload(), null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "Sarwar-Schedule-Studio-Project-Backup.json";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      el.message.textContent = "Project backup downloaded.";
+    }
+
+    function loadProjectBackup(file) {
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = event => {
+        try {
+          const data = JSON.parse(event.target.result);
+          if (!data || !Array.isArray(data.activities)) {
+            throw new Error("Invalid project file");
+          }
+
+          activities = data.activities.map(item => ({
+            id: Number(item.id),
+            wbs: String(item.wbs || ""),
+            name: String(item.name || ""),
+            start: String(item.start || ""),
+            duration: Math.max(1, Number(item.duration) || 1),
+            calendar: item.calendar || "7day",
+            progress: Math.max(0, Math.min(100, Number(item.progress) || 0)),
+          status: normaliseStatus(item.status, item.progress)
+          }));
+
+          nextId = Number(data.nextId) || (activities.reduce((m, x) => Math.max(m, x.id), 0) + 1);
+          applyCompanyLogo(data.companyLogoDataUrl || "");
+          render();
+          saveProjectToBrowser(false);
+          el.message.textContent = "Project backup loaded successfully.";
+        } catch (error) {
+          console.error(error);
+          el.message.textContent = "The selected backup file is not valid.";
+        } finally {
+          el.loadBackup.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function excelDateToIso(value) {
+      if (!value) return "";
+      if (value instanceof Date && !isNaN(value)) return isoDate(value);
+
+      if (typeof value === "number") {
+        const parsed = XLSX.SSF.parse_date_code(value);
+        if (parsed) {
+          return isoDate(new Date(parsed.y, parsed.m - 1, parsed.d));
+        }
+      }
+
+      const text = String(value).trim();
+      const direct = new Date(text);
+      if (!isNaN(direct)) return isoDate(direct);
+
+      const match = text.match(/^(\d{1,2})[-\s/]([A-Za-z]{3,9}|\d{1,2})[-\s/](\d{2,4})$/);
+      if (match) {
+        const parsedDate = new Date(text.replace(/-/g, " "));
+        if (!isNaN(parsedDate)) return isoDate(parsedDate);
+      }
+
+      return "";
+    }
+
+    function calendarCodeFromLabel(value) {
+      const text = String(value || "").toLowerCase();
+      if (text.includes("friday & saturday") || text.includes("friday and saturday")) return "friSatOff";
+      if (text.includes("saturday & sunday") || text.includes("saturday and sunday")) return "satSunOff";
+      if (text.includes("friday off")) return "friOff";
+      return "7day";
+    }
+
+    function loadExcelFile(file) {
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = event => {
+        try {
+          const workbook = XLSX.read(event.target.result, { type: "array", cellDates: true });
+
+          let backupMetadata = {};
+          if (workbook.SheetNames.includes("Project Backup")) {
+            const backupRows = XLSX.utils.sheet_to_json(
+              workbook.Sheets["Project Backup"],
+              { header: 1, defval: "" }
+            );
+
+            backupRows.forEach(row => {
+              if (row.length >= 2 && row[0]) backupMetadata[String(row[0])] = row[1];
+            });
+          }
+
+          let restoredLogoData = "";
+          if (workbook.SheetNames.includes("Logo Backup")) {
+            const logoRows = XLSX.utils.sheet_to_json(
+              workbook.Sheets["Logo Backup"],
+              { header: 1, defval: "" }
+            );
+
+            restoredLogoData = logoRows
+              .slice(1)
+              .filter(row => row.length >= 2 && row[1])
+              .sort((a, b) => Number(a[0]) - Number(b[0]))
+              .map(row => String(row[1]))
+              .join("");
+          }
+
+          const sheetName = workbook.SheetNames.includes("Activity Register")
+            ? "Activity Register"
+            : workbook.SheetNames[0];
+
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], {
+            defval: "",
+            raw: false
+          });
+
+          const imported = rows.map((row, index) => {
+            const start = excelDateToIso(
+              row["Start Date"] ?? row["Start"] ?? row["start"] ?? row["START"]
+            );
+            const finish = excelDateToIso(
+              row["Finish Date"] ?? row["Finish"] ?? row["finish"] ?? row["FINISH"]
+            );
+            const calendar = row["Calendar Code"]
+              ? String(row["Calendar Code"])
+              : calendarCodeFromLabel(row["Calendar"] ?? row["calendar"] ?? "");
+
+            let duration = Number(
+              row["Duration (Working Days)"] ??
+              row["Duration (Days)"] ??
+              row["Duration"] ??
+              row["duration"] ??
+              0
+            );
+
+            if ((!duration || duration < 1) && start && finish) {
+              duration = workingDaysBetween(parseDate(start), parseDate(finish), calendar);
+            }
+
+            const progress = Number(
+              row["Progress (%)"] ?? row["Progress"] ?? row["progress"] ?? 0
+            );
+
+            const name = String(
+              row["Activity Name"] ?? row["Activity"] ?? row["activity"] ?? ""
+            ).trim();
+
+            if (!name || !start || !duration) return null;
+
+            return {
+              id: Number(row["Activity ID"]) || (nextId + index),
+              wbs: String(row["WBS"] ?? row["wbs"] ?? "").trim() || "Unassigned",
+              name,
+              start,
+              duration: Math.max(1, Math.round(duration)),
+              calendar,
+              progress: Math.max(0, Math.min(100, progress || 0)),
+              status: normaliseStatus(
+                row["Status"] ?? row["Activity Status"] ?? "",
+                progress
+              )
+            };
+          }).filter(Boolean);
+
+          if (!imported.length) {
+            throw new Error("No valid activities were found.");
+          }
+
+          activities = imported;
+          nextId = Number(backupMetadata["Next Activity ID"]) ||
+            (Math.max(...activities.map(item => item.id)) + 1);
+
+          if (backupMetadata["Sort Key"]) sortState.key = String(backupMetadata["Sort Key"]);
+          if (backupMetadata["Sort Direction"]) sortState.direction = String(backupMetadata["Sort Direction"]);
+          if (backupMetadata["Group Mode"]) groupMode = String(backupMetadata["Group Mode"]);
+          if (backupMetadata["Date Group Mode"]) dateGroupMode = String(backupMetadata["Date Group Mode"]);
+          if (backupMetadata["Search Term"]) searchTerm = String(backupMetadata["Search Term"]);
+
+          el.groupBy.value = groupMode;
+          el.dateGroupMode.value = dateGroupMode;
+          el.globalSearch.value = searchTerm;
+          el.clearSearch.style.display = searchTerm ? "block" : "none";
+          el.dateGroupMode.disabled = groupMode !== "date";
+
+          const logoToRestore = restoredLogoData || backupMetadata["Company Logo Data"] || "";
+          if (logoToRestore) {
+            applyCompanyLogo(String(logoToRestore));
+          }
+
+          clearActivityForm();
+          render();
+          saveProjectToBrowser(false);
+          el.message.textContent = `${activities.length} activities restored from the Excel backup successfully.`;
+        } catch (error) {
+          console.error(error);
+          el.message.textContent =
+            "Excel backup could not be loaded. Please select a backup created by this planner or a valid Activity Register workbook.";
+        } finally {
+          el.loadExcel.value = "";
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearSavedProject() {
+      localStorage.removeItem(STORAGE_KEY);
+      el.saveStatus.textContent = "Saved browser data cleared.";
+      el.message.textContent = "Saved project data was removed from this browser.";
+    }
+
+    function applyCompanyLogo(dataUrl) {
+      companyLogoDataUrl = dataUrl || "";
+      const hasLogo = Boolean(companyLogoDataUrl);
+
+      el.headerCompanyLogo.src = companyLogoDataUrl;
+      el.headerCompanyLogo.style.display = hasLogo ? "block" : "none";
+      el.headerLogoPlaceholder.style.display = hasLogo ? "none" : "block";
+
+      el.exportCompanyLogo.src = companyLogoDataUrl;
+      el.exportCompanyLogo.style.display = hasLogo ? "block" : "none";
+
+      el.logoHelpSection.style.display = hasLogo ? "none" : "block";
+      el.removeLogo.style.display = hasLogo ? "inline-block" : "none";
+      el.removeLogoToolbar.style.display = hasLogo ? "inline-block" : "none";
+      if (typeof scheduleAutoSave === "function") scheduleAutoSave();
+    }
+
+    function readLogoFile(file) {
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        el.message.textContent = "Please choose a valid image file.";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = event => {
+        applyCompanyLogo(event.target.result);
+        el.message.textContent = "Company logo added successfully.";
+      };
+      reader.onerror = () => {
+        el.message.textContent = "The logo file could not be read.";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function exportPdf() {
+      if (!activities.length) {
+        el.message.textContent = "Add at least one activity before exporting.";
+        return;
+      }
+
+      try {
+        el.message.textContent = "Preparing one-page PDF with full activity details and Gantt chart...";
+        el.exportDate.textContent = `Generated: ${formatDate(new Date())}`;
+        el.app.classList.add("exporting");
+
+        await new Promise(resolve => setTimeout(resolve, 150));
+
+        const canvas = await html2canvas(el.exportArea, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true,
+          logging: false,
+          windowWidth: Math.max(el.exportArea.scrollWidth, 1800),
+          width: el.exportArea.scrollWidth,
+          height: el.exportArea.scrollHeight,
+          scrollX: 0,
+          scrollY: 0
+        });
+
+        const { jsPDF } = window.jspdf;
+
+        // Create one custom-size PDF page matching the full chart proportions.
+        const margin = 10;
+        const headerHeight = 24;
+        const pixelsPerMm = 4.2;
+
+        let contentWidthMm = canvas.width / pixelsPerMm;
+        let contentHeightMm = canvas.height / pixelsPerMm;
+
+        // Keep the custom PDF within a practical maximum size while preserving one page.
+        const maxPageDimension = 1800;
+        const requestedWidth = contentWidthMm + margin * 2;
+        const requestedHeight = contentHeightMm + margin * 2 + headerHeight;
+        const reduction = Math.min(
+          1,
+          maxPageDimension / requestedWidth,
+          maxPageDimension / requestedHeight
+        );
+
+        contentWidthMm *= reduction;
+        contentHeightMm *= reduction;
+
+        const pageWidth = contentWidthMm + margin * 2;
+        const pageHeight = contentHeightMm + margin * 2 + headerHeight;
+
+        const orientation = pageWidth >= pageHeight ? "landscape" : "portrait";
+
+        const pdf = new jsPDF({
+          orientation,
+          unit: "mm",
+          format: [pageWidth, pageHeight],
+          compress: true,
+          hotfixes: ["px_scaling"]
+        });
+
+        // Professional header.
+        pdf.setFillColor(15, 23, 42);
+        pdf.rect(0, 0, pageWidth, headerHeight, "F");
+
+        pdf.setTextColor(255, 255, 255);
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(16);
+        pdf.text("Project Schedule — Activity Details and Full Gantt Chart", margin, 9);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(9);
+        pdf.text(
+          `${formatDate(projectRange().start)} to ${formatDate(projectRange().finish)} | ${sortedActivities().length} activities`,
+          margin,
+          16
+        );
+
+        if (companyLogoDataUrl) {
+          const logoWidth = Math.min(48, pageWidth * 0.12);
+          const logoHeight = 16;
+          try {
+            pdf.addImage(
+              companyLogoDataUrl,
+              "PNG",
+              pageWidth - margin - logoWidth,
+              4,
+              logoWidth,
+              logoHeight,
+              undefined,
+              "FAST"
+            );
+          } catch (_) {
+            try {
+              pdf.addImage(
+                companyLogoDataUrl,
+                "JPEG",
+                pageWidth - margin - logoWidth,
+                4,
+                logoWidth,
+                logoHeight,
+                undefined,
+                "FAST"
+              );
+            } catch (_) {}
+          }
+        }
+
+        pdf.addImage(
+          canvas.toDataURL("image/png"),
+          "PNG",
+          margin,
+          headerHeight + margin,
+          contentWidthMm,
+          contentHeightMm,
+          undefined,
+          "FAST"
+        );
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text(
+          "Generated by Sarwar Schedule Studio",
+          pageWidth - margin,
+          pageHeight - 4,
+          { align: "right" }
+        );
+
+        pdf.save("Sarwar-Schedule-Studio-One-Page-Gantt.pdf");
+        el.message.textContent = "One-page PDF exported with all activity details and the complete Gantt chart.";
+      } catch (error) {
+        console.error(error);
+        el.message.textContent = "PDF export failed. Please check the browser console for details.";
+      } finally {
+        el.app.classList.remove("exporting");
+      }
+    }
+
+    function exportExcel() {
+      if (!activities.length) {
+        el.message.textContent = "Add at least one activity before downloading the Excel backup.";
+        return;
+      }
+
+      try {
+        const range = projectRange();
+        const ordered = sortedActivities();
+        const workbook = XLSX.utils.book_new();
+
+        const projectInfo = [
+          ["Sarwar Schedule Studio — Excel Backup"],
+          ["Backup Version", "3"],
+          ["Saved At", new Date().toISOString()],
+          ["Project Start", isoDate(range.start)],
+          ["Project Finish", isoDate(range.finish)],
+          ["Activity Count", activities.length],
+          ["Next Activity ID", nextId],
+          ["Sort Key", sortState.key],
+          ["Sort Direction", sortState.direction],
+          ["Group Mode", groupMode],
+          ["Date Group Mode", dateGroupMode],
+          ["Search Term", searchTerm],
+          ["Company Logo Included", companyLogoDataUrl ? "Yes" : "No"]
+        ];
+
+        const projectSheet = XLSX.utils.aoa_to_sheet(projectInfo);
+        projectSheet["!cols"] = [{ wch: 28 }, { wch: 90 }];
+        XLSX.utils.book_append_sheet(workbook, projectSheet, "Project Backup");
+
+        if (companyLogoDataUrl) {
+          const chunkSize = 30000;
+          const logoChunks = [];
+          for (let i = 0; i < companyLogoDataUrl.length; i += chunkSize) {
+            logoChunks.push([Math.floor(i / chunkSize) + 1, companyLogoDataUrl.slice(i, i + chunkSize)]);
+          }
+
+          const logoSheet = XLSX.utils.aoa_to_sheet([
+            ["Chunk No.", "Logo Data Chunk"],
+            ...logoChunks
+          ]);
+          logoSheet["!cols"] = [{ wch: 12 }, { wch: 120 }];
+          XLSX.utils.book_append_sheet(workbook, logoSheet, "Logo Backup");
+        }
+
+        const registerRows = ordered.map((item, index) => ({
+          "No.": index + 1,
+          "Activity ID": item.id,
+          "WBS": item.wbs,
+          "Activity Name": item.name,
+          "Start Date": isoDate(parseDate(item.start)),
+          "Finish Date": isoDate(finishDate(item)),
+          "Duration (Working Days)": item.duration,
+          "Calendar Code": item.calendar,
+          "Calendar": calendarLabel(item.calendar),
+          "Progress (%)": item.progress,
+          "Status": normaliseStatus(item.status, item.progress)
+        }));
+
+        const registerSheet = XLSX.utils.json_to_sheet(registerRows);
+        registerSheet["!cols"] = [
+          { wch: 6 }, { wch: 13 }, { wch: 14 }, { wch: 38 },
+          { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 16 },
+          { wch: 28 }, { wch: 15 }, { wch: 16 }
+        ];
+        registerSheet["!autofilter"] = { ref: `A1:K${registerRows.length + 1}` };
+        XLSX.utils.book_append_sheet(workbook, registerSheet, "Activity Register");
+
+        const timelineDates = [];
+        for (let i = 0; i < range.totalDays; i++) {
+          timelineDates.push(addDays(range.start, i));
+        }
+
+        const ganttRows = [[
+          "No.", "Activity ID", "WBS", "Activity Name", "Start", "Finish",
+          "Duration", "Calendar", "Progress", "Status",
+          ...timelineDates.map(date => isoDate(date))
+        ]];
+
+        ordered.forEach((item, index) => {
+          const activityStart = parseDate(item.start);
+          const activityFinish = finishDate(item);
+          const completedDays = Math.round(item.duration * item.progress / 100);
+          let workingIndex = 0;
+
+          const timeline = timelineDates.map(date => {
+            if (date < activityStart || date > activityFinish) return "";
+            if (!isWorkingDay(date, item.calendar)) return "·";
+            workingIndex++;
+            return workingIndex <= completedDays ? "■" : "□";
+          });
+
+          ganttRows.push([
+            index + 1,
+            item.id,
+            item.wbs,
+            item.name,
+            isoDate(activityStart),
+            isoDate(activityFinish),
+            item.duration,
+            calendarLabel(item.calendar),
+            item.progress,
+            normaliseStatus(item.status, item.progress),
+            ...timeline
+          ]);
+        });
+
+        const ganttSheet = XLSX.utils.aoa_to_sheet(ganttRows);
+        ganttSheet["!cols"] = [
+          { wch: 6 }, { wch: 13 }, { wch: 14 }, { wch: 38 },
+          { wch: 13 }, { wch: 13 }, { wch: 10 }, { wch: 28 },
+          { wch: 10 }, { wch: 16 },
+          ...timelineDates.map(() => ({ wch: 4 }))
+        ];
+        XLSX.utils.book_append_sheet(workbook, ganttSheet, "Gantt Chart");
+
+        try {
+          XLSX.writeFile(workbook, "Sarwar-Schedule-Studio-Excel-Backup.xlsx");
+        } catch (writeError) {
+          const workbookArray = XLSX.write(workbook, {
+            bookType: "xlsx",
+            type: "array",
+            compression: true
+          });
+
+          const blob = new Blob(
+            [workbookArray],
+            { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }
+          );
+
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = "Sarwar-Schedule-Studio-Excel-Backup.xlsx";
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        el.message.textContent = "Complete Excel backup downloaded successfully.";
+      } catch (error) {
+        console.error(error);
+        el.message.textContent = "Excel backup download failed.";
+      }
+    }
+
+    el.add.addEventListener("click", addActivity);
+    el.pdf.addEventListener("click", exportPdf);
+    el.excel.addEventListener("click", exportExcel);
+
+    el.companyLogoInput.addEventListener("change", event => {
+      readLogoFile(event.target.files[0]);
+    });
+
+    function removeCompanyLogo() {
+      applyCompanyLogo("");
+      el.companyLogoInput.value = "";
+      el.message.textContent = "Company logo removed.";
+    }
+
+    el.removeLogo.addEventListener("click", removeCompanyLogo);
+    el.removeLogoToolbar.addEventListener("click", removeCompanyLogo);
+
+    el.saveProject.addEventListener("click", () => saveProjectToBrowser(true));
+    el.downloadBackup.addEventListener("click", downloadProjectBackup);
+    el.loadBackup.addEventListener("change", event => loadProjectBackup(event.target.files[0]));
+    el.loadExcel.addEventListener("change", event => loadExcelFile(event.target.files[0]));
+    el.clearSavedProject.addEventListener("click", clearSavedProject);
+
+    applyCompanyLogo("");
+    const restored = restoreProjectFromBrowser();
+    render();
+    if (!restored) {
+      el.saveStatus.textContent = "Auto-save is active in this browser.";
+    }
+
+    // Floating header disabled: the real header row is now frozen inside the schedule container.
+  </script>
+</body>
+</html>
