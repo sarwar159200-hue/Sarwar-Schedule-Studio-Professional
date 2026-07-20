@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sarwar Schedule Studio</title>
+  <title>Sarwar Schedule Studio — PDF and Gantt Fix</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -399,6 +399,7 @@
     .gantt-row {
       display: grid;
       grid-template-columns:
+        var(--col-id, 82px)
         var(--col-wbs, 115px)
         var(--col-activity, 210px)
         var(--col-start, 125px)
@@ -407,9 +408,14 @@
         var(--col-calendar, 150px)
         var(--col-progress, 82px)
         var(--col-status, 125px)
-        minmax(760px, 1fr)
+        var(--col-predecessors, 105px)
+        var(--col-relationship, 72px)
+        var(--col-lag, 68px)
+        var(--col-totalFloat, 68px)
+        var(--col-critical, 96px)
+        var(--col-timeline, 760px)
         var(--col-action, 145px);
-      min-width: 1925px;
+      min-width: 2440px;
       align-items: stretch;
       border-bottom: 1px solid var(--line);
     }
@@ -572,7 +578,7 @@
     }
 
     .group-row {
-      min-width: 1925px;
+      min-width: 2440px;
       padding: 10px 16px;
       background: #dbe7f4;
       color: var(--navy);
@@ -594,7 +600,7 @@
     }
 
     .no-results {
-      min-width: 1925px;
+      min-width: 2440px;
       padding: 28px;
       text-align: center;
       color: #64748b;
@@ -808,16 +814,55 @@
       display: none !important;
     }
     .exporting .gantt-row {
-      grid-template-columns:
-        var(--col-wbs, 115px)
-        var(--col-activity, 210px)
-        var(--col-start, 125px)
-        var(--col-finish, 125px)
-        var(--col-duration, 78px)
-        var(--col-calendar, 150px)
-        var(--col-progress, 82px)
-        var(--col-status, 125px)
-        minmax(760px, 1fr);
+      grid-template-columns: 120px 300px 125px 125px 86px 170px 86px 1220px !important;
+      min-width: 2232px !important;
+    }
+
+    /* PDF layout: WBS, Activity, Start, Finish, Duration, Calendar, Progress and Gantt. */
+    .exporting .gantt-row > :nth-child(1),
+    .exporting .gantt-row > :nth-child(9),
+    .exporting .gantt-row > :nth-child(10),
+    .exporting .gantt-row > :nth-child(11),
+    .exporting .gantt-row > :nth-child(12),
+    .exporting .gantt-row > :nth-child(13),
+    .exporting .gantt-row > :nth-child(14),
+    .exporting .gantt-row > :nth-child(16) {
+      display: none !important;
+    }
+
+    .exporting .gantt-row > :nth-child(2),
+    .exporting .gantt-row > :nth-child(3),
+    .exporting .gantt-row > :nth-child(4),
+    .exporting .gantt-row > :nth-child(5),
+    .exporting .gantt-row > :nth-child(6),
+    .exporting .gantt-row > :nth-child(7),
+    .exporting .gantt-row > :nth-child(8),
+    .exporting .gantt-row > :nth-child(15) {
+      display: flex !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+    }
+
+    .exporting .gantt-row > :nth-child(15) {
+      display: block !important;
+    }
+
+    .exporting .gantt-shell {
+      width: 2234px !important;
+      min-width: 2234px !important;
+      border-radius: 0;
+    }
+
+    .exporting #exportArea {
+      width: 2234px !important;
+      min-width: 2234px !important;
+      background: #ffffff;
+    }
+
+    .exporting .gantt-row .resize-handle {
+      display: none !important;
     }
 
 
@@ -892,6 +937,78 @@
       background: linear-gradient(180deg, var(--green), var(--yellow));
     }
 
+
+    .critical-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:11px;font-weight:800;white-space:nowrap}.noncritical-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border-radius:999px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:800;white-space:nowrap}.gantt-bar.critical{background:#dc2626;box-shadow:0 5px 12px rgba(220,38,38,.28)}.gantt-bar.critical .gantt-progress{background:#7f1d1d}.critical-row .cell{background:rgba(254,242,242,.62)}.cpm-callout{border-left:5px solid #dc2626;background:linear-gradient(135deg,#fff7f7,#fff)}.filter-check{display:inline-flex;align-items:center;gap:8px;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;background:#fff;font-size:13px;font-weight:700;color:var(--navy)}.filter-check input{width:16px;height:16px;margin:0}
+
+    .column-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .column-menu { position:relative; }
+    .column-menu summary { list-style:none; }
+    .column-menu summary::-webkit-details-marker { display:none; }
+    .column-menu-panel { position:absolute; right:0; top:calc(100% + 8px); z-index:250; width:270px; max-height:360px; overflow:auto; padding:12px; border:1px solid #cbd5e1; border-radius:14px; background:white; box-shadow:0 18px 40px rgba(15,23,42,.18); }
+    .column-option { display:flex; align-items:center; gap:9px; padding:8px 6px; border-radius:8px; font-size:13px; font-weight:600; color:#334155; cursor:pointer; }
+    .column-option:hover { background:#f1f5f9; }
+    .column-option input { width:16px; height:16px; margin:0; }
+    .resize-handle::after { opacity:.35; }
+    .resize-handle:hover::after { opacity:1; background:#2563eb; }
+    body.hide-col-id .gantt-row > :nth-child(1), body.hide-col-wbs .gantt-row > :nth-child(2), body.hide-col-activity .gantt-row > :nth-child(3), body.hide-col-start .gantt-row > :nth-child(4), body.hide-col-finish .gantt-row > :nth-child(5), body.hide-col-duration .gantt-row > :nth-child(6), body.hide-col-calendar .gantt-row > :nth-child(7), body.hide-col-progress .gantt-row > :nth-child(8), body.hide-col-status .gantt-row > :nth-child(9), body.hide-col-predecessors .gantt-row > :nth-child(10), body.hide-col-relationship .gantt-row > :nth-child(11), body.hide-col-lag .gantt-row > :nth-child(12), body.hide-col-totalFloat .gantt-row > :nth-child(13), body.hide-col-critical .gantt-row > :nth-child(14), body.hide-col-action .gantt-row > :nth-child(16) {
+      visibility: hidden !important;
+      pointer-events: none !important;
+      min-width: 0 !important;
+      width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-left: 0 !important;
+      border-right: 0 !important;
+      overflow: hidden !important;
+    }
+
+
+    /* Revision 3: column controls reliability fixes */
+    .schedule-controls { position: relative; z-index: 5000; overflow: visible; }
+    .column-tools { position: relative; z-index: 5100; }
+    .column-menu[open] { z-index: 5200; }
+    .column-menu-panel { z-index: 5300; min-height: 80px; background:#ffffff; isolation:isolate; }
+    .resize-handle { right: -6px; width: 14px; z-index: 40; touch-action: none; }
+    .resize-handle::after { left: 6px; opacity: .55; }
+    body.resizing-column * { cursor: col-resize !important; }
+
+    /* Revision 4: independent Gantt timeline resizing and menu layering */
+    .timeline-header .timeline-resize-handle {
+      right: -7px;
+      width: 16px;
+      z-index: 160;
+      background: transparent;
+    }
+
+    .timeline-header .timeline-resize-handle::after {
+      top: 8%;
+      bottom: 8%;
+      left: 7px;
+      width: 3px;
+      border-radius: 999px;
+      background: #2563eb;
+      opacity: .72;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.8);
+    }
+
+    .timeline-header:hover .timeline-resize-handle::after,
+    .timeline-header .timeline-resize-handle:hover::after {
+      opacity: 1;
+      width: 4px;
+    }
+
+    .column-menu-panel {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    .cpm-callout,
+    #exportArea,
+    .gantt-shell {
+      position: relative;
+      z-index: 1;
+    }
+
 </style>
 </head>
 
@@ -924,7 +1041,7 @@
       </div>
     </section>
 
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4">
       <div class="metric">
         <div class="metric-label">Activities</div>
         <div id="activityCount" class="metric-value">0</div>
@@ -941,6 +1058,7 @@
         <div class="metric-label">Finish date</div>
         <div id="finishDate" class="metric-value text-lg">-</div>
       </div>
+      <div class="metric"><div class="metric-label">Critical Activities</div><div id="criticalActivityCount" class="metric-value">0</div></div>
     </section>
 
     <section class="grid lg:grid-cols-2 gap-4 mb-4">
@@ -1002,6 +1120,13 @@
         <p class="text-sm text-slate-500 mt-1">Create or update schedule activities with dates, calendars, progress, and status.</p>
       </div>
 
+      <div class="mb-4">
+        <label style="display:block;max-width:700px;">
+          <span class="text-sm font-semibold">Project name</span>
+          <input id="projectNameInput" type="text" value="Project Schedule" placeholder="Enter project name" />
+        </label>
+      </div>
+
       <div class="grid md:grid-cols-2 lg:grid-cols-8 gap-3">
         <label>
           <span class="text-sm font-semibold">WBS</span>
@@ -1053,6 +1178,9 @@
             <option value="Delayed">Delayed</option>
           </select>
         </label>
+        <label><span class="text-sm font-semibold">Predecessor IDs</span><input id="predecessors" type="text" placeholder="A001,A002" /></label>
+        <label><span class="text-sm font-semibold">Relationship</span><select id="relationshipType" class="status-select"><option value="FS">FS — Finish to Start</option><option value="SS">SS — Start to Start</option><option value="FF">FF — Finish to Finish</option><option value="SF">SF — Start to Finish</option></select></label>
+        <label><span class="text-sm font-semibold">Lag (days)</span><input id="relationshipLag" type="number" value="0" step="1" /></label>
       </div>
 
       <p class="text-xs text-slate-500 mt-3">
@@ -1103,6 +1231,9 @@
           </select>
         </label>
 
+        <label class="filter-check"><input id="criticalOnly" type="checkbox" />Critical path only</label>
+        <button id="showAllActivities" type="button" class="btn btn-light" style="padding:10px 12px;">Show All Activities</button>
+
         <label class="schedule-control">
           <span class="text-sm font-semibold">Date grouping</span>
           <select id="dateGroupMode" class="mt-1">
@@ -1113,17 +1244,21 @@
         </label>
       </div>
 
-      <div class="text-sm text-slate-500">
-        <span id="visibleActivityCount">0</span> activities shown
-
+      <div class="column-tools">
+        <details id="columnMenu" class="column-menu"><summary class="btn btn-light" style="padding:10px 12px;cursor:pointer;">Columns ▾</summary><div class="column-menu-panel"><div class="text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Show / Hide Columns</div><div id="columnVisibilityOptions"></div></div></details>
+        <button id="expandColumns" type="button" class="btn btn-light" style="padding:10px 12px;">Expand Columns</button>
+        <button id="resetColumnWidths" type="button" class="btn btn-light" style="padding:10px 12px;">Reset Widths</button>
+        <div class="text-sm text-slate-500 ml-1"><span id="visibleActivityCount">0</span> activities shown</div>
       </div>
     </section>
+
+    <section class="card cpm-callout mb-4"><div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="section-title text-lg">Critical Path Analysis</h2><p id="criticalPathSummary" class="text-sm text-slate-600 mt-1">Add predecessor relationships to calculate CPM results.</p></div><div class="text-sm"><strong>Critical rule:</strong> Total Float ≤ 0 days</div></div></section>
 
     <section id="exportArea">
       <div class="export-title">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;">
           <div>
-            <h1 class="text-2xl font-bold">Sarwar Schedule Studio — Project Gantt</h1>
+            <h1 id="exportProjectTitle" class="text-2xl font-bold">Project Schedule</h1>
             <p id="exportDate" class="text-sm text-slate-500"></p>
           </div>
           <img id="exportCompanyLogo" alt="Company logo" style="display:none;max-width:210px;max-height:90px;object-fit:contain;" />
@@ -1132,7 +1267,7 @@
 
       <div class="flex flex-wrap justify-between items-end gap-3 mb-3">
         <div>
-          <h2 class="section-title text-xl">Project Schedule</h2>
+          <h2 id="scheduleProjectTitle" class="section-title text-xl">Project Schedule</h2>
           <p id="rangeLabel" class="text-sm text-slate-500"></p>
         </div>
 
@@ -1148,6 +1283,7 @@
 
       <div class="gantt-shell">
         <div id="ganttHeaderRow" class="gantt-row gantt-header">
+          <div class="cell sortable-header" data-sort="id" data-column="id"><span>ID</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="id"></span></div>
           <div class="cell sortable-header" data-sort="wbs" data-column="wbs">
             <span>WBS</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="wbs"></span>
           </div>
@@ -1172,6 +1308,11 @@
           <div class="cell sortable-header" data-sort="status" data-column="status">
             <span>Status</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="status"></span>
           </div>
+          <div class="cell sortable-header" data-sort="predecessors" data-column="predecessors"><span>Pred.</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="predecessors"></span></div>
+          <div class="cell sortable-header" data-sort="relationship" data-column="relationship"><span>Rel.</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="relationship"></span></div>
+          <div class="cell sortable-header" data-sort="lag" data-column="lag"><span>Lag</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="lag"></span></div>
+          <div class="cell sortable-header" data-sort="totalFloat" data-column="totalFloat"><span>TF</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="totalFloat"></span></div>
+          <div class="cell sortable-header" data-sort="critical" data-column="critical"><span>Critical</span><span class="sort-indicator">↕</span><span class="resize-handle" data-resize="critical"></span></div>
           <div id="timelineHeader" class="timeline-cell timeline-header"></div>
           <div class="cell no-export sortable-header" data-column="action">
             <span>Action</span><span class="resize-handle" data-resize="action"></span>
@@ -1199,6 +1340,9 @@
     const el = {
       app: document.getElementById("ganttApp"),
       exportArea: document.getElementById("exportArea"),
+      projectNameInput: document.getElementById("projectNameInput"),
+      scheduleProjectTitle: document.getElementById("scheduleProjectTitle"),
+      exportProjectTitle: document.getElementById("exportProjectTitle"),
       wbs: document.getElementById("wbs"),
       name: document.getElementById("activityName"),
       start: document.getElementById("startDate"),
@@ -1207,6 +1351,9 @@
       calendarType: document.getElementById("calendarType"),
       progress: document.getElementById("progress"),
       activityStatus: document.getElementById("activityStatus"),
+      predecessors: document.getElementById("predecessors"),
+      relationshipType: document.getElementById("relationshipType"),
+      relationshipLag: document.getElementById("relationshipLag"),
       add: document.getElementById("addActivity"),
       cancelEdit: document.getElementById("cancelEdit"),
       pdf: document.getElementById("exportPdf"),
@@ -1217,6 +1364,7 @@
       projectDuration: document.getElementById("projectDuration"),
       overallProgress: document.getElementById("overallProgress"),
       finish: document.getElementById("finishDate"),
+      criticalActivityCount: document.getElementById("criticalActivityCount"),
       range: document.getElementById("rangeLabel"),
       message: document.getElementById("message"),
       exportDate: document.getElementById("exportDate"),
@@ -1246,21 +1394,34 @@
       groupBy: document.getElementById("groupBy"),
       dateGroupMode: document.getElementById("dateGroupMode"),
       visibleActivityCount: document.getElementById("visibleActivityCount"),
+      criticalOnly: document.getElementById("criticalOnly"),
+      showAllActivities: document.getElementById("showAllActivities"),
+      columnMenu: document.getElementById("columnMenu"),
+      columnVisibilityOptions: document.getElementById("columnVisibilityOptions"),
+      expandColumns: document.getElementById("expandColumns"),
+      resetColumnWidths: document.getElementById("resetColumnWidths"),
+      criticalPathSummary: document.getElementById("criticalPathSummary"),
       floatingGanttHeader: document.getElementById("floatingGanttHeader"),
       floatingGanttHeaderInner: document.getElementById("floatingGanttHeaderInner")
     };
 
     let companyLogoDataUrl = "";
+    let projectName = "Project Schedule";
     const STORAGE_KEY = "sarwar_gantt_project_v1";
     const COLUMN_STORAGE_KEY = "sarwar_gantt_column_widths_v1";
+    const COLUMN_VISIBILITY_STORAGE_KEY = "sarwar_gantt_column_visibility_v1";
     let saveTimer = null;
     let editingActivityId = null;
     let sortState = { key: "wbs", direction: "asc" };
     let searchTerm = "";
     let groupMode = "none";
     let dateGroupMode = "month";
+    let criticalOnly = false;
+    let cpmResults = new Map();
+    let hiddenColumns = new Set();
 
     const columnMinimums = {
+      id: 72,
       wbs: 85,
       activity: 150,
       start: 110,
@@ -1269,8 +1430,13 @@
       calendar: 120,
       progress: 82,
       status: 110,
+      predecessors: 95, relationship: 64, lag: 60, totalFloat: 60, critical: 90,
+      timeline: 360,
       action: 125
     };
+    const columnDefaultWidths = { id:82, wbs:115, activity:210, start:125, finish:125, duration:78, calendar:150, progress:82, status:125, predecessors:105, relationship:72, lag:68, totalFloat:68, critical:96, timeline:760, action:145 };
+    const columnLabels = { id:"ID", wbs:"WBS", activity:"Activity", start:"Start", finish:"Finish", duration:"Duration", calendar:"Calendar", progress:"Progress", status:"Status", predecessors:"Predecessors", relationship:"Relationship", lag:"Lag", totalFloat:"Total Float", critical:"Critical", action:"Action" };
+
 
     function parseDate(value) {
       return new Date(value + "T00:00:00");
@@ -1322,6 +1488,12 @@
         activity.calendar || "7day"
       );
     }
+
+    function activityCode(activity){return `A${String(activity.id).padStart(3,"0")}`;}
+    function parsePredecessorIds(value){return String(value||"").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean).map(x=>Number(x.replace(/^A/,""))).filter(Number.isFinite);}
+    function calendarDayDuration(activity){return Math.max(1,diffDays(parseDate(activity.start),finishDate(activity))+1);}
+    function calculateCPM(){cpmResults=new Map();if(!activities.length)return cpmResults;const byId=new Map(activities.map(a=>[Number(a.id),a]));const succ=new Map(activities.map(a=>[Number(a.id),[]]));const indeg=new Map(activities.map(a=>[Number(a.id),0]));activities.forEach(a=>parsePredecessorIds(a.predecessors).forEach(p=>{if(!byId.has(p)||p===Number(a.id))return;succ.get(p).push(Number(a.id));indeg.set(Number(a.id),indeg.get(Number(a.id))+1);}));const q=activities.filter(a=>indeg.get(Number(a.id))===0).map(a=>Number(a.id));const topo=[];while(q.length){const id=q.shift();topo.push(id);for(const s of succ.get(id)||[]){indeg.set(s,indeg.get(s)-1);if(indeg.get(s)===0)q.push(s);}}activities.forEach(a=>{if(!topo.includes(Number(a.id)))topo.push(Number(a.id));});const projectStart=new Date(Math.min(...activities.map(a=>parseDate(a.start).getTime())));const constraint=new Map(activities.map(a=>[Number(a.id),Math.max(0,diffDays(projectStart,parseDate(a.start)))]));topo.forEach(id=>{const a=byId.get(id),dur=calendarDayDuration(a);let es=constraint.get(id)||0;for(const p of parsePredecessorIds(a.predecessors)){const pr=cpmResults.get(p),pa=byId.get(p);if(!pr||!pa)continue;const rel=a.relationship||"FS",lag=Number(a.lag||0);let c=es;if(rel==="FS")c=pr.ef+1+lag;else if(rel==="SS")c=pr.es+lag;else if(rel==="FF")c=pr.ef+lag-dur+1;else if(rel==="SF")c=pr.es+lag-dur+1;es=Math.max(es,c);}cpmResults.set(id,{es,ef:es+dur-1,ls:0,lf:0,totalFloat:0,critical:false});});const projectFinish=Math.max(...Array.from(cpmResults.values()).map(r=>r.ef));[...topo].reverse().forEach(id=>{const a=byId.get(id),dur=calendarDayDuration(a),sids=succ.get(id)||[];let lf=projectFinish;if(sids.length){const cs=[];for(const sid of sids){const s=byId.get(sid),sr=cpmResults.get(sid);if(!s||!sr)continue;const rel=s.relationship||"FS",lag=Number(s.lag||0);if(rel==="FS")cs.push(sr.ls-lag-1);else if(rel==="SS")cs.push(sr.ls-lag+dur-1);else if(rel==="FF")cs.push(sr.lf-lag);else if(rel==="SF")cs.push(sr.lf-lag+dur-1);}if(cs.length)lf=Math.min(...cs);}const ls=lf-dur+1,r=cpmResults.get(id);r.lf=lf;r.ls=ls;r.totalFloat=ls-r.es;r.critical=r.totalFloat<=0;});return cpmResults;}
+    function cpmDate(offset){if(!activities.length)return new Date();const start=new Date(Math.min(...activities.map(a=>parseDate(a.start).getTime())));return addDays(start,offset);}
 
     function normaliseStatus(status, progress = 0) {
       const valid = ["Not Started", "In Progress", "Completed", "On Hold", "Delayed"];
@@ -1390,14 +1562,13 @@
         calendarLabel(activity.calendar),
         activity.progress,
         `${activity.progress}%`,
-        activity.status || status
+        activity.status || status, activityCode(activity), activity.predecessors || "", activity.relationship || "FS", activity.lag || 0, cpmResults.get(Number(activity.id))?.totalFloat ?? ""
       ].join(" ").toLowerCase();
     }
 
     function filteredActivities() {
       const term = searchTerm.trim().toLowerCase();
-      if (!term) return activities.slice();
-      return activities.filter(activity => activitySearchText(activity).includes(term));
+      let list=activities.slice(); if(term) list=list.filter(activity=>activitySearchText(activity).includes(term)); if(criticalOnly) list=list.filter(activity=>cpmResults.get(Number(activity.id))?.critical); return list;
     }
 
     function dateGroupLabel(activity) {
@@ -1446,14 +1617,20 @@
       return filteredActivities().sort((a, b) => {
         let result = 0;
 
-        if (sortState.key === "wbs") result = compareText(a.wbs, b.wbs);
+        if (sortState.key === "id") result = Number(a.id)-Number(b.id);
+        else if (sortState.key === "wbs") result = compareText(a.wbs, b.wbs);
         else if (sortState.key === "name") result = compareText(a.name, b.name);
         else if (sortState.key === "start") result = parseDate(a.start) - parseDate(b.start);
         else if (sortState.key === "finish") result = finishDate(a) - finishDate(b);
         else if (sortState.key === "duration") result = Number(a.duration) - Number(b.duration);
         else if (sortState.key === "calendar") result = compareText(calendarLabel(a.calendar), calendarLabel(b.calendar));
         else if (sortState.key === "progress") result = Number(a.progress) - Number(b.progress);
-        else if (sortState.key === "status") result = compareText(a.status, b.status);
+        else if (sortState.key === "status") result = compareText(a.status,b.status);
+        else if(sortState.key==="predecessors") result=compareText(a.predecessors,b.predecessors);
+        else if(sortState.key==="relationship") result=compareText(a.relationship,b.relationship);
+        else if(sortState.key==="lag") result=Number(a.lag||0)-Number(b.lag||0);
+        else if(sortState.key==="totalFloat") result=Number(cpmResults.get(Number(a.id))?.totalFloat??999999)-Number(cpmResults.get(Number(b.id))?.totalFloat??999999);
+        else if(sortState.key==="critical") result=Number(Boolean(cpmResults.get(Number(a.id))?.critical))-Number(Boolean(cpmResults.get(Number(b.id))?.critical));
 
         if (result === 0) result = Number(a.id) - Number(b.id);
         return result * direction;
@@ -1461,126 +1638,23 @@
     }
 
     function updateSortIndicators() {
-      function buildFloatingHeader() {
-      const originalHeader = document.getElementById("ganttHeaderRow");
-      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
-      if (!originalHeader || !ganttShell) return;
-
-      const clone = originalHeader.cloneNode(true);
-      clone.id = "floatingGanttHeaderRow";
-
-      clone.querySelectorAll(".resize-handle").forEach(handle => handle.remove());
-
-      clone.querySelectorAll(".sortable-header[data-sort]").forEach(header => {
-        header.addEventListener("click", () => {
-          sortByColumn(header.dataset.sort);
-          refreshFloatingHeader();
-        });
-      });
-
-      el.floatingGanttHeaderInner.innerHTML = "";
-      el.floatingGanttHeaderInner.appendChild(clone);
-
-      syncFloatingHeaderGeometry();
-    }
-
-    function refreshFloatingHeader() {
-      buildFloatingHeader();
-      updateFloatingHeaderVisibility();
-    }
-
-    function syncFloatingHeaderGeometry() {
-      const originalHeader = document.getElementById("ganttHeaderRow");
-      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
-      const floatingRow = document.getElementById("floatingGanttHeaderRow");
-
-      if (!originalHeader || !ganttShell || !floatingRow) return;
-
-      const shellRect = ganttShell.getBoundingClientRect();
-      const headerRect = originalHeader.getBoundingClientRect();
-
-      el.floatingGanttHeader.style.left = `${shellRect.left}px`;
-      el.floatingGanttHeader.style.width = `${shellRect.width}px`;
-      el.floatingGanttHeader.style.height = `${headerRect.height}px`;
-
-      floatingRow.style.width = `${originalHeader.scrollWidth}px`;
-      floatingRow.style.minWidth = `${originalHeader.scrollWidth}px`;
-
-      el.floatingGanttHeaderInner.style.width = `${originalHeader.scrollWidth}px`;
-      el.floatingGanttHeaderInner.style.transform = `translateX(${-ganttShell.scrollLeft}px)`;
-    }
-
-    function updateFloatingHeaderVisibility() {
-      const originalHeader = document.getElementById("ganttHeaderRow");
-      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
-      if (!originalHeader || !ganttShell) return;
-
-      const headerRect = originalHeader.getBoundingClientRect();
-      const shellRect = ganttShell.getBoundingClientRect();
-      const shouldShow = headerRect.top < 0 && shellRect.bottom > headerRect.height;
-
-      el.floatingGanttHeader.classList.toggle("visible", shouldShow);
-      el.floatingGanttHeader.setAttribute("aria-hidden", shouldShow ? "false" : "true");
-
-      if (shouldShow) syncFloatingHeaderGeometry();
-    }
-
-    function initialiseFloatingHeader() {
-      const originalHeader = document.getElementById("ganttHeaderRow");
-      const ganttShell = originalHeader ? originalHeader.closest(".gantt-shell") : null;
-      if (!originalHeader || !ganttShell) return;
-
-      buildFloatingHeader();
-
-      window.addEventListener("scroll", updateFloatingHeaderVisibility, { passive: true });
-      window.addEventListener("resize", () => {
-        refreshFloatingHeader();
-      });
-
-      ganttShell.addEventListener("scroll", () => {
-        el.floatingGanttHeaderInner.style.transform = `translateX(${-ganttShell.scrollLeft}px)`;
-      }, { passive: true });
-
-      const observer = new ResizeObserver(() => refreshFloatingHeader());
-      observer.observe(originalHeader);
-      observer.observe(ganttShell);
-
-      updateFloatingHeaderVisibility();
-    }
-
-    el.globalSearch.addEventListener("input", () => {
-      searchTerm = el.globalSearch.value;
-      el.clearSearch.style.display = searchTerm ? "block" : "none";
-      render();
-    });
-
-    el.clearSearch.addEventListener("click", () => {
-      el.globalSearch.value = "";
-      searchTerm = "";
-      el.clearSearch.style.display = "none";
-      el.globalSearch.focus();
-      render();
-    });
-
-    el.groupBy.addEventListener("change", () => {
-      groupMode = el.groupBy.value;
-      el.dateGroupMode.disabled = groupMode !== "date";
-      render();
-    });
-
-    el.dateGroupMode.addEventListener("change", () => {
-      dateGroupMode = el.dateGroupMode.value;
-      render();
-    });
-
-    el.dateGroupMode.disabled = true;
-
-    document.querySelectorAll(".sortable-header[data-sort]").forEach(header => {
+      document.querySelectorAll(".sortable-header[data-sort]").forEach(header => {
         const indicator = header.querySelector(".sort-indicator");
         if (!indicator) return;
         indicator.textContent = header.dataset.sort === sortState.key
           ? (sortState.direction === "asc" ? "▲" : "▼")
           : "↕";
+      });
+    }
+
+    function initialiseColumnSorting() {
+      document.querySelectorAll("#ganttHeaderRow .sortable-header[data-sort]").forEach(header => {
+        if (header.dataset.sortReady === "true") return;
+        header.dataset.sortReady = "true";
+        header.addEventListener("click", event => {
+          if (event.target.closest(".resize-handle")) return;
+          sortByColumn(header.dataset.sort);
+        });
       });
     }
 
@@ -1623,8 +1697,22 @@
     }
 
     function initialiseColumnResizing() {
-      document.querySelectorAll(".resize-handle").forEach(handle => {
-        handle.addEventListener("mousedown", event => {
+      document.querySelectorAll("#ganttHeaderRow .resize-handle").forEach(handle => {
+        if (handle.dataset.resizeReady === "true") return;
+        handle.dataset.resizeReady = "true";
+
+        handle.addEventListener("dblclick", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const column = handle.dataset.resize;
+          const header = handle.parentElement;
+          setColumnWidth(column, header.getBoundingClientRect().width * 1.25);
+          saveColumnWidths();
+          refreshFloatingHeader();
+        });
+
+        handle.addEventListener("pointerdown", event => {
+          if (event.button !== 0) return;
           event.preventDefault();
           event.stopPropagation();
 
@@ -1632,25 +1720,77 @@
           const header = handle.parentElement;
           const startX = event.clientX;
           const startWidth = header.getBoundingClientRect().width;
-
           document.body.classList.add("resizing-column");
+          handle.setPointerCapture?.(event.pointerId);
 
           const move = moveEvent => {
             setColumnWidth(column, startWidth + (moveEvent.clientX - startX));
           };
 
           const stop = () => {
-            document.removeEventListener("mousemove", move);
-            document.removeEventListener("mouseup", stop);
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", stop);
+            handle.removeEventListener("pointercancel", stop);
             document.body.classList.remove("resizing-column");
             saveColumnWidths();
+            refreshFloatingHeader();
           };
 
-          document.addEventListener("mousemove", move);
-          document.addEventListener("mouseup", stop);
+          handle.addEventListener("pointermove", move);
+          handle.addEventListener("pointerup", stop);
+          handle.addEventListener("pointercancel", stop);
         });
       });
     }
+
+
+    function getStoredColumnWidth(column) {
+      try { const widths=JSON.parse(localStorage.getItem(COLUMN_STORAGE_KEY)||"{}"); const stored=parseFloat(widths[column]); return Number.isFinite(stored)&&stored>0?stored:(columnDefaultWidths[column]||columnMinimums[column]||100); }
+      catch(error) { return columnDefaultWidths[column]||columnMinimums[column]||100; }
+    }
+    function applyColumnVisibility() {
+      Object.keys(columnLabels).forEach(column=>{
+        const hidden=hiddenColumns.has(column);
+        document.body.classList.toggle(`hide-col-${column}`,hidden);
+        if(hidden) document.documentElement.style.setProperty(`--col-${column}`,"0px");
+        else { const current=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--col-${column}`)); if(!Number.isFinite(current)||current<=0) setColumnWidth(column,getStoredColumnWidth(column)); }
+      });
+    }
+    function saveColumnVisibility() { localStorage.setItem(COLUMN_VISIBILITY_STORAGE_KEY,JSON.stringify([...hiddenColumns])); }
+    function renderColumnVisibilityOptions() {
+      el.columnVisibilityOptions.innerHTML="";
+      Object.entries(columnLabels).forEach(([column,label])=>{
+        const option=document.createElement("label"); option.className="column-option";
+        const checkbox=document.createElement("input"); checkbox.type="checkbox"; checkbox.checked=!hiddenColumns.has(column);
+        checkbox.addEventListener("change",()=>{
+          if(checkbox.checked) hiddenColumns.delete(column); else hiddenColumns.add(column);
+          saveColumnVisibility();
+          applyColumnVisibility();
+          refreshFloatingHeader();
+        });
+        const text=document.createElement("span"); text.textContent=label; option.append(checkbox,text); el.columnVisibilityOptions.appendChild(option);
+      });
+    }
+    function restoreColumnVisibility() {
+      try { const stored=JSON.parse(localStorage.getItem(COLUMN_VISIBILITY_STORAGE_KEY)||"[]"); hiddenColumns=new Set(Array.isArray(stored)?stored.filter(c=>columnLabels[c]):[]); } catch(error) { hiddenColumns=new Set(); }
+      renderColumnVisibilityOptions(); applyColumnVisibility();
+    }
+    function expandVisibleColumns(multiplier=1.2) {
+      Object.keys(columnLabels).forEach(column=>{ if(hiddenColumns.has(column)) return; const current=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(`--col-${column}`))||columnDefaultWidths[column]; setColumnWidth(column,current*multiplier); });
+      saveColumnWidths();
+    }
+    function resetColumnWidthsToDefault() {
+      Object.entries(columnDefaultWidths).forEach(([column,width])=>{ if(!hiddenColumns.has(column)) setColumnWidth(column,width); });
+      saveColumnWidths();
+    }
+    el.expandColumns.addEventListener("click",()=>expandVisibleColumns(1.2));
+    el.resetColumnWidths.addEventListener("click",resetColumnWidthsToDefault);
+
+    document.addEventListener("click", event => {
+      if (el.columnMenu?.open && !el.columnMenu.contains(event.target)) {
+        el.columnMenu.removeAttribute("open");
+      }
+    });
 
     function projectRange() {
       if (!activities.length) {
@@ -1744,6 +1884,13 @@
       }
 
       el.header.append(yearBand, monthBand, weekBand);
+
+      const timelineResizeHandle = document.createElement("span");
+      timelineResizeHandle.className = "resize-handle timeline-resize-handle";
+      timelineResizeHandle.dataset.resize = "timeline";
+      timelineResizeHandle.title = "Drag to resize the Gantt timeline";
+      timelineResizeHandle.setAttribute("aria-label", "Resize Gantt timeline");
+      el.header.appendChild(timelineResizeHandle);
     }
 
     function renderMetrics(range) {
@@ -1758,6 +1905,9 @@
       el.overallProgress.textContent = `${totalDuration ? Math.round(weightedProgress / totalDuration) : 0}%`;
       el.finish.textContent = formatDate(range.finish);
       el.range.textContent = `${formatDate(range.start)} – ${formatDate(range.finish)}`;
+      const criticalList=activities.filter(a=>cpmResults.get(Number(a.id))?.critical).sort((a,b)=>(cpmResults.get(Number(a.id))?.es||0)-(cpmResults.get(Number(b.id))?.es||0));
+      el.criticalActivityCount.textContent=criticalList.length;
+      el.criticalPathSummary.textContent=criticalList.length?`Critical path: ${criticalList.map(a=>`${activityCode(a)} ${a.name}`).join(" → ")}`:"No critical path can be determined yet. Add valid predecessor relationships.";
     }
 
     function clearActivityForm() {
@@ -1771,7 +1921,7 @@
       el.duration.value = "";
       el.calendarType.value = "7day";
       el.progress.value = "0";
-      el.activityStatus.value = "Not Started";
+      el.activityStatus.value = "Not Started"; el.predecessors.value=""; el.relationshipType.value="FS"; el.relationshipLag.value="0";
     }
 
     function beginEditActivity(activity) {
@@ -1786,7 +1936,7 @@
       el.duration.value = activity.duration;
       el.calendarType.value = activity.calendar || "7day";
       el.progress.value = activity.progress;
-      el.activityStatus.value = normaliseStatus(activity.status, activity.progress);
+      el.activityStatus.value = normaliseStatus(activity.status, activity.progress); el.predecessors.value=activity.predecessors||""; el.relationshipType.value=activity.relationship||"FS"; el.relationshipLag.value=Number(activity.lag||0);
 
       el.message.textContent = `Editing: ${activity.name}`;
       window.scrollTo({ top: el.wbs.getBoundingClientRect().top + window.scrollY - 130, behavior: "smooth" });
@@ -1882,6 +2032,8 @@
 
           const row = document.createElement("div");
           row.className = "gantt-row";
+
+          const idCell=document.createElement("div"); idCell.className="cell wbs-cell"; idCell.textContent=activityCode(activity);
 
           const wbsCell = document.createElement("div");
           wbsCell.className = "cell wbs-cell";
@@ -1982,6 +2134,13 @@
           });
           statusCell.appendChild(statusSelect);
 
+          const predCell=document.createElement("div"); predCell.className="cell text-xs"; predCell.textContent=activity.predecessors||"—";
+          const relCell=document.createElement("div"); relCell.className="cell text-xs"; relCell.textContent=activity.relationship||"FS";
+          const lagCell=document.createElement("div"); lagCell.className="cell text-xs"; lagCell.textContent=`${Number(activity.lag||0)}d`;
+          const cpm=cpmResults.get(Number(activity.id))||{totalFloat:0,critical:false,es:0,ef:0};
+          const floatCell=document.createElement("div"); floatCell.className="cell text-xs"; floatCell.textContent=`${cpm.totalFloat}d`;
+          const criticalCell=document.createElement("div"); criticalCell.className="cell"; const criticalBadge=document.createElement("span"); criticalBadge.className=cpm.critical?"critical-badge":"noncritical-badge"; criticalBadge.textContent=cpm.critical?"Critical":"Normal"; criticalCell.appendChild(criticalBadge);
+
           const timeline = document.createElement("div");
           timeline.className = "timeline-cell";
           timeline.style.setProperty("--day-width", `${100 / range.totalDays}%`);
@@ -1995,11 +2154,11 @@
             dividerCursor = new Date(dividerCursor.getFullYear(), dividerCursor.getMonth() + 1, 1);
           }
 
-          const offset = diffDays(range.start, parseDate(activity.start));
+          const cpmStartDate=cpmDate(cpm.es), cpmFinishDate=cpmDate(cpm.ef); const offset=diffDays(range.start,cpmStartDate);
           const bar = document.createElement("div");
-          bar.className = "gantt-bar";
+          bar.className = `gantt-bar${cpm.critical ? " critical" : ""}`; if(cpm.critical) row.classList.add("critical-row");
           bar.style.left = `${offset / range.totalDays * 100}%`;
-          bar.style.width = `${Math.max(0.3, diffDays(parseDate(activity.start), finishDate(activity)) + 1) / range.totalDays * 100}%`;
+          bar.style.width = `${Math.max(0.3, diffDays(cpmStartDate,cpmFinishDate)+1) / range.totalDays * 100}%`;
 
           const complete = document.createElement("div");
           complete.className = "gantt-progress";
@@ -2033,15 +2192,17 @@
           });
 
           action.append(edit, remove);
-          row.append(wbsCell, nameCell, startCell, finishCell, durationCell, calendarCell, progressCell, statusCell, timeline, action);
+          row.append(idCell,wbsCell,nameCell,startCell,finishCell,durationCell,calendarCell,progressCell,statusCell,predCell,relCell,lagCell,floatCell,criticalCell,timeline,action);
           el.body.appendChild(row);
         });
       });
     }
 
     function render() {
+      calculateCPM();
       const range = projectRange();
       renderHeader(range);
+      initialiseColumnResizing();
       renderMetrics(range);
       renderRows(range);
       renderDashboardCharts();
@@ -2061,7 +2222,7 @@
       const durationValue = el.duration.value.trim();
       const calendar = el.calendarType.value;
       const progress = Number(el.progress.value);
-      const status = el.activityStatus.value;
+      const status=el.activityStatus.value; const predecessors=el.predecessors.value.trim().toUpperCase(); const relationship=el.relationshipType.value; const lag=Number(el.relationshipLag.value||0);
 
       if (!wbs || !name || !start) {
         el.message.textContent = "Please enter WBS, activity name, and start date.";
@@ -2100,7 +2261,7 @@
         duration,
         calendar,
         progress: Math.max(0, Math.min(100, Number.isFinite(progress) ? progress : 0)),
-        status: normaliseStatus(status, progress)
+        status: normaliseStatus(status, progress), predecessors, relationship, lag
       };
 
       if (editingActivityId !== null) {
@@ -2123,9 +2284,18 @@
       render();
     }
 
+    function updateProjectName(value, save = true) {
+      projectName = String(value || "").trim() || "Project Schedule";
+      el.projectNameInput.value = projectName;
+      el.scheduleProjectTitle.textContent = projectName;
+      el.exportProjectTitle.textContent = projectName;
+      if (save) scheduleAutoSave();
+    }
+
     function projectPayload() {
       return {
         version: 1,
+        projectName,
         savedAt: new Date().toISOString(),
         nextId,
         companyLogoDataUrl,
@@ -2173,10 +2343,12 @@
           duration: Math.max(1, Number(item.duration) || 1),
           calendar: item.calendar || "7day",
           progress: Math.max(0, Math.min(100, Number(item.progress) || 0)),
-          status: normaliseStatus(item.status, item.progress)
+          status: normaliseStatus(item.status, item.progress),
+          predecessors: String(item.predecessors || ""), relationship: item.relationship || "FS", lag: Number(item.lag || 0)
         }));
 
         nextId = Number(data.nextId) || (activities.reduce((m, x) => Math.max(m, x.id), 0) + 1);
+        updateProjectName(data.projectName || "Project Schedule", false);
         applyCompanyLogo(data.companyLogoDataUrl || "");
         el.message.textContent = "Your previously saved schedule has been restored.";
         return true;
@@ -2219,10 +2391,12 @@
             duration: Math.max(1, Number(item.duration) || 1),
             calendar: item.calendar || "7day",
             progress: Math.max(0, Math.min(100, Number(item.progress) || 0)),
-          status: normaliseStatus(item.status, item.progress)
+          status: normaliseStatus(item.status, item.progress),
+          predecessors: String(item.predecessors || ""), relationship: item.relationship || "FS", lag: Number(item.lag || 0)
           }));
 
           nextId = Number(data.nextId) || (activities.reduce((m, x) => Math.max(m, x.id), 0) + 1);
+          updateProjectName(data.projectName || "Project Schedule", false);
           applyCompanyLogo(data.companyLogoDataUrl || "");
           render();
           saveProjectToBrowser(false);
@@ -2354,10 +2528,7 @@
               duration: Math.max(1, Math.round(duration)),
               calendar,
               progress: Math.max(0, Math.min(100, progress || 0)),
-              status: normaliseStatus(
-                row["Status"] ?? row["Activity Status"] ?? "",
-                progress
-              )
+              status: normaliseStatus(row["Status"] ?? row["Activity Status"] ?? "", progress), predecessors: String(row["Predecessors"] ?? row["Predecessor"] ?? "").trim().toUpperCase(), relationship: String(row["Relationship"] ?? "FS").trim().toUpperCase() || "FS", lag: Number(row["Lag (Days)"] ?? row["Lag"] ?? 0)
             };
           }).filter(Boolean);
 
@@ -2368,6 +2539,7 @@
           activities = imported;
           nextId = Number(backupMetadata["Next Activity ID"]) ||
             (Math.max(...activities.map(item => item.id)) + 1);
+          updateProjectName(backupMetadata["Project Name"] || "Project Schedule", false);
 
           if (backupMetadata["Sort Key"]) sortState.key = String(backupMetadata["Sort Key"]);
           if (backupMetadata["Sort Direction"]) sortState.direction = String(backupMetadata["Sort Direction"]);
@@ -2450,136 +2622,129 @@
         return;
       }
 
-      try {
-        el.message.textContent = "Preparing one-page PDF with full activity details and Gantt chart...";
-        el.exportDate.textContent = `Generated: ${formatDate(new Date())}`;
-        el.app.classList.add("exporting");
+      const hiddenBeforeExport = new Set(hiddenColumns);
 
-        await new Promise(resolve => setTimeout(resolve, 150));
+      try {
+        el.message.textContent = "Preparing professional one-page PDF with the complete Gantt chart...";
+        el.exportDate.textContent = `Generated: ${formatDate(new Date())}`;
+
+        // PDF must always include the standard schedule columns and the Gantt,
+        // regardless of columns hidden in the interactive screen.
+        hiddenColumns = new Set();
+        applyColumnVisibility();
+        el.app.classList.add("exporting");
+        render();
+
+        await new Promise(resolve => setTimeout(resolve, 250));
+
+        const exportWidth = Math.max(el.exportArea.scrollWidth, 2234);
+        const exportHeight = el.exportArea.scrollHeight;
 
         const canvas = await html2canvas(el.exportArea, {
           scale: 2,
           backgroundColor: "#ffffff",
           useCORS: true,
+          allowTaint: true,
           logging: false,
-          windowWidth: Math.max(el.exportArea.scrollWidth, 1800),
-          width: el.exportArea.scrollWidth,
-          height: el.exportArea.scrollHeight,
+          windowWidth: exportWidth,
+          width: exportWidth,
+          height: exportHeight,
           scrollX: 0,
           scrollY: 0
         });
 
         const { jsPDF } = window.jspdf;
-
-        // Create one custom-size PDF page matching the full chart proportions.
-        const margin = 10;
-        const headerHeight = 24;
-        const pixelsPerMm = 4.2;
-
-        let contentWidthMm = canvas.width / pixelsPerMm;
-        let contentHeightMm = canvas.height / pixelsPerMm;
-
-        // Keep the custom PDF within a practical maximum size while preserving one page.
-        const maxPageDimension = 1800;
-        const requestedWidth = contentWidthMm + margin * 2;
-        const requestedHeight = contentHeightMm + margin * 2 + headerHeight;
-        const reduction = Math.min(
-          1,
-          maxPageDimension / requestedWidth,
-          maxPageDimension / requestedHeight
-        );
-
-        contentWidthMm *= reduction;
-        contentHeightMm *= reduction;
-
-        const pageWidth = contentWidthMm + margin * 2;
-        const pageHeight = contentHeightMm + margin * 2 + headerHeight;
-
-        const orientation = pageWidth >= pageHeight ? "landscape" : "portrait";
-
         const pdf = new jsPDF({
-          orientation,
+          orientation: "landscape",
           unit: "mm",
-          format: [pageWidth, pageHeight],
+          format: "a3",
           compress: true,
           hotfixes: ["px_scaling"]
         });
 
-        // Professional header.
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const margin = 7;
+        const topHeader = 15;
+        const footer = 5;
+
         pdf.setFillColor(15, 23, 42);
-        pdf.rect(0, 0, pageWidth, headerHeight, "F");
+        pdf.rect(0, 0, pageWidth, topHeader, "F");
 
         pdf.setTextColor(255, 255, 255);
         pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(16);
-        pdf.text("Project Schedule — Activity Details and Full Gantt Chart", margin, 9);
+        pdf.setFontSize(11);
+        pdf.text(`${projectName} - Activity Details and Full Gantt Chart`, margin, 6.5);
 
         pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(9);
+        pdf.setFontSize(6.5);
         pdf.text(
           `${formatDate(projectRange().start)} to ${formatDate(projectRange().finish)} | ${sortedActivities().length} activities`,
           margin,
-          16
+          11.5
         );
 
         if (companyLogoDataUrl) {
-          const logoWidth = Math.min(48, pageWidth * 0.12);
-          const logoHeight = 16;
           try {
+            const logoWidth = 34;
+            const logoHeight = 11;
             pdf.addImage(
               companyLogoDataUrl,
-              "PNG",
+              companyLogoDataUrl.startsWith("data:image/png") ? "PNG" : "JPEG",
               pageWidth - margin - logoWidth,
-              4,
+              2,
               logoWidth,
               logoHeight,
               undefined,
               "FAST"
             );
-          } catch (_) {
-            try {
-              pdf.addImage(
-                companyLogoDataUrl,
-                "JPEG",
-                pageWidth - margin - logoWidth,
-                4,
-                logoWidth,
-                logoHeight,
-                undefined,
-                "FAST"
-              );
-            } catch (_) {}
-          }
+          } catch (_) {}
         }
+
+        const availableWidth = pageWidth - margin * 2;
+        const availableHeight = pageHeight - topHeader - margin - footer;
+        const imageRatio = canvas.width / canvas.height;
+        const boxRatio = availableWidth / availableHeight;
+
+        let imageWidth;
+        let imageHeight;
+        if (imageRatio >= boxRatio) {
+          imageWidth = availableWidth;
+          imageHeight = imageWidth / imageRatio;
+        } else {
+          imageHeight = availableHeight;
+          imageWidth = imageHeight * imageRatio;
+        }
+
+        const imageX = margin + (availableWidth - imageWidth) / 2;
+        const imageY = topHeader + 2 + (availableHeight - imageHeight) / 2;
 
         pdf.addImage(
           canvas.toDataURL("image/png"),
           "PNG",
-          margin,
-          headerHeight + margin,
-          contentWidthMm,
-          contentHeightMm,
+          imageX,
+          imageY,
+          imageWidth,
+          imageHeight,
           undefined,
           "FAST"
         );
 
         pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(8);
+        pdf.setFontSize(5.5);
         pdf.setTextColor(100, 116, 139);
-        pdf.text(
-          "Generated by Sarwar Schedule Studio",
-          pageWidth - margin,
-          pageHeight - 4,
-          { align: "right" }
-        );
+        pdf.text("Generated by Sarwar Schedule Studio", pageWidth - margin, pageHeight - 2.2, { align: "right" });
 
-        pdf.save("Sarwar-Schedule-Studio-One-Page-Gantt.pdf");
-        el.message.textContent = "One-page PDF exported with all activity details and the complete Gantt chart.";
+        pdf.save("Sarwar-One-Page-Complete-Gantt-Schedule.pdf");
+        el.message.textContent = "Professional one-page PDF exported with the full Gantt chart.";
       } catch (error) {
         console.error(error);
         el.message.textContent = "PDF export failed. Please check the browser console for details.";
       } finally {
         el.app.classList.remove("exporting");
+        hiddenColumns = hiddenBeforeExport;
+        applyColumnVisibility();
+        render();
       }
     }
 
@@ -2598,6 +2763,7 @@
           ["Sarwar Schedule Studio — Excel Backup"],
           ["Backup Version", "3"],
           ["Saved At", new Date().toISOString()],
+          ["Project Name", projectName],
           ["Project Start", isoDate(range.start)],
           ["Project Finish", isoDate(range.finish)],
           ["Activity Count", activities.length],
@@ -2640,7 +2806,7 @@
           "Calendar Code": item.calendar,
           "Calendar": calendarLabel(item.calendar),
           "Progress (%)": item.progress,
-          "Status": normaliseStatus(item.status, item.progress)
+          "Status": normaliseStatus(item.status,item.progress), "Predecessors": item.predecessors||"", "Relationship": item.relationship||"FS", "Lag (Days)": Number(item.lag||0), "Total Float (Days)": cpmResults.get(Number(item.id))?.totalFloat??"", "Critical": cpmResults.get(Number(item.id))?.critical?"Yes":"No"
         }));
 
         const registerSheet = XLSX.utils.json_to_sheet(registerRows);
@@ -2731,7 +2897,39 @@
       }
     }
 
+    el.globalSearch.addEventListener("input", () => {
+      searchTerm = el.globalSearch.value || "";
+      render();
+    });
+
+    el.groupBy.addEventListener("change", () => {
+      groupMode = el.groupBy.value || "none";
+      render();
+    });
+
+    el.dateGroupMode.addEventListener("change", () => {
+      dateGroupMode = el.dateGroupMode.value || "month";
+      render();
+    });
+
+    el.criticalOnly.addEventListener("change", () => {
+      criticalOnly = Boolean(el.criticalOnly.checked);
+      render();
+    });
+
+    el.showAllActivities.addEventListener("click", () => {
+      criticalOnly = false;
+      el.criticalOnly.checked = false;
+      searchTerm = "";
+      el.globalSearch.value = "";
+      render();
+    });
+
     el.add.addEventListener("click", addActivity);
+    el.projectNameInput.addEventListener("input", () => {
+      updateProjectName(el.projectNameInput.value);
+    });
+
     el.pdf.addEventListener("click", exportPdf);
     el.excel.addEventListener("click", exportExcel);
 
@@ -2754,7 +2952,15 @@
     el.loadExcel.addEventListener("change", event => loadExcelFile(event.target.files[0]));
     el.clearSavedProject.addEventListener("click", clearSavedProject);
 
+    restoreColumnWidths();
+    restoreColumnVisibility();
+    el.groupBy.value = groupMode;
+    el.dateGroupMode.value = dateGroupMode;
+    el.criticalOnly.checked = criticalOnly;
+    initialiseColumnSorting();
+    initialiseColumnResizing();
     applyCompanyLogo("");
+    updateProjectName("Project Schedule", false);
     const restored = restoreProjectFromBrowser();
     render();
     if (!restored) {
