@@ -1064,7 +1064,10 @@
     <section class="grid lg:grid-cols-2 gap-4 mb-4">
       <div class="chart-card">
         <div class="mb-3">
-          <h2 class="section-title text-lg">Overall Completion</h2>
+          <div>
+            <h2 class="section-title text-lg">Overall Completion</h2>
+            <p class="text-xs text-slate-500 mt-1">Updates from the activities currently displayed</p>
+          </div>
           <p class="text-sm text-slate-500">Weighted by activity duration</p>
         </div>
         <div class="donut-wrap">
@@ -1086,7 +1089,10 @@
 
       <div class="chart-card">
         <div class="mb-3">
-          <h2 class="section-title text-lg">Activity Status</h2>
+          <div>
+            <h2 class="section-title text-lg">Activity Status</h2>
+            <p class="text-xs text-slate-500 mt-1">Updates from the activities currently displayed</p>
+          </div>
           <p class="text-sm text-slate-500">Number of activities by current status</p>
         </div>
         <div class="donut-wrap">
@@ -1943,8 +1949,15 @@
     }
 
     function renderDashboardCharts() {
-      const totalDuration = activities.reduce((sum, item) => sum + Number(item.duration || 0), 0);
-      const weightedComplete = activities.reduce(
+      // Charts always reflect the activities currently displayed after
+      // search, sorting, grouping and critical-path filtering.
+      const chartActivities = sortedActivities();
+
+      const totalDuration = chartActivities.reduce(
+        (sum, item) => sum + Number(item.duration || 0),
+        0
+      );
+      const weightedComplete = chartActivities.reduce(
         (sum, item) => sum + Number(item.duration || 0) * Number(item.progress || 0),
         0
       );
@@ -1952,8 +1965,9 @@
       const completed = totalDuration ? Math.round(weightedComplete / totalDuration) : 0;
       const remaining = Math.max(0, 100 - completed);
 
-      el.progressDonut.style.background =
-        `conic-gradient(#0f172a 0 ${completed}%, #16a34a ${completed}% 100%)`;
+      el.progressDonut.style.background = chartActivities.length
+        ? `conic-gradient(#0f172a 0 ${completed}%, #16a34a ${completed}% 100%)`
+        : "#e2e8f0";
       el.progressDonutCenter.textContent = `${completed}%`;
       el.completedPercentLabel.textContent = `${completed}%`;
       el.remainingPercentLabel.textContent = `${remaining}%`;
@@ -1968,12 +1982,12 @@
       };
 
       const counts = Object.fromEntries(statuses.map(status => [status, 0]));
-      activities.forEach(activity => {
+      chartActivities.forEach(activity => {
         const status = normaliseStatus(activity.status, activity.progress);
         counts[status] += 1;
       });
 
-      const total = Math.max(activities.length, 1);
+      const total = Math.max(chartActivities.length, 1);
       let angle = 0;
       const stops = [];
 
@@ -1984,12 +1998,16 @@
         angle = next;
       });
 
-      el.statusDonut.style.background = activities.length
+      el.statusDonut.style.background = chartActivities.length
         ? `conic-gradient(${stops.join(",")})`
         : "#e2e8f0";
 
+      const activityLabel = chartActivities.length === activities.length
+        ? "Activities"
+        : `of ${activities.length}`;
+
       el.statusDonutCenter.innerHTML =
-        `${activities.length}<br><span style="font-size:11px;font-weight:600">Activities</span>`;
+        `${chartActivities.length}<br><span style="font-size:11px;font-weight:600">${activityLabel}</span>`;
 
       el.statusLegend.innerHTML = "";
       statuses.forEach(status => {
